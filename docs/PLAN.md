@@ -56,6 +56,8 @@ Why eval is not on every PR: it calls paid models. Label a PR `eval` when it tou
 the Reader, the Planner or the rules. Raise `baseline.json` each time a better result is merged,
 so accuracy can only go up.
 
+**GitHub Actions is switched off for now.** See [CI_PLAN.md](CI_PLAN.md) for when and how to turn it on, and its costs. Until then run `bash scripts/check.sh` before pushing.
+
 Still to add, each in its own sprint: Flutter Web deploy (D-046), end-to-end smoke test with one
 sample document (D-057), Android APK build (D-070), iOS via Codemagic (D-073), and a `release.yml`
 that tags `v1.0` and deploys the frozen judge environment (D-080).
