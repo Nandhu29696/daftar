@@ -1,0 +1,204 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
+
+import 'models.dart';
+
+/// A refusal from the API, with its code (e.g. `consent_required`) and a message for the user.
+class ApiException implements Exception {
+  const ApiException(this.status, this.code, this.message, {this.consent});
+
+  final int status;
+  final String code;
+  final String message;
+  final String? consent;
+
+  bool get needsConsent => code == 'consent_required';
+
+  @override
+  String toString() => 'ApiException($status, $code)';
+}
+
+/// Everything the app asks of the backend. Screens depend on this, so tests can fake it.
+abstract class DaftarApi {
+  Future<Me> getMe();
+  Future<Me> updateMe({
+    String? language,
+    bool? consentServerProcessing,
+    bool? consentFamilyData,
+  });
+  Future<void> deleteMe();
+  Future<List<Person>> listPeople();
+  Future<Person> addPerson(String name, String relation);
+  Future<List<Document>> listDocuments();
+  Future<Document> saveDocument(DocumentDraft draft);
+  Future<Document> confirmDocument(
+    String id, {
+    required DateTime expiryDate,
+    DateTime? issueDate,
+  });
+  Future<void> readOnServer(
+    String personId,
+    Uint8List bytes,
+    String filename,
+    String mimeType,
+  );
+  Future<Plan?> getPlan();
+  Future<PlanAction> approve(String actionId);
+  Future<PlanAction> reject(String actionId);
+}
+
+class HttpDaftarApi implements DaftarApi {
+  HttpDaftarApi({
+    required this.baseUrl,
+    required this.accessToken,
+    http.Client? client,
+  }) : _client = client ?? http.Client();
+
+  final String baseUrl;
+  final String? Function() accessToken;
+  final http.Client _client;
+
+  Map<String, String> get _headers => {
+    'Content-Type': 'application/json',
+    if (accessToken() != null) 'Authorization': 'Bearer ${accessToken()}',
+  };
+
+  Uri _uri(String path) => Uri.parse('$baseUrl$path');
+
+  Future<dynamic> _send(Future<http.Response> request) async {
+    final http.Response response;
+    try {
+      response = await request;
+    } on Exception {
+      throw const ApiException(
+        0,
+        'offline',
+        "Can't reach Daftar. Check your connection.",
+      );
+    }
+    if (response.statusCode == 204) return null;
+    final body = response.body.isEmpty
+        ? null
+        : jsonDecode(utf8.decode(response.bodyBytes));
+    if (response.statusCode >= 400) {
+      final detail = body is Map ? body['detail'] : null;
+      if (detail is Map) {
+        throw ApiException(
+          response.statusCode,
+          detail['code'] as String? ?? 'error',
+          detail['message'] as String? ?? 'Something went wrong.',
+          consent: detail['consent'] as String?,
+        );
+      }
+      throw ApiException(
+        response.statusCode,
+        'error',
+        'Something went wrong. Try again.',
+      );
+    }
+    return body;
+  }
+
+  Future<dynamic> _get(String path) =>
+      _send(_client.get(_uri(path), headers: _headers));
+  Future<dynamic> _post(String path, [Object? body]) => _send(
+    _client.post(_uri(path), headers: _headers, body: jsonEncode(body ?? {})),
+  );
+
+  @override
+  Future<Me> getMe() async => Me.fromJson(await _get('/me'));
+
+  @override
+  Future<Me> updateMe({
+    String? language,
+    bool? consentServerProcessing,
+    bool? consentFamilyData,
+  }) async {
+    final body = {
+      'language': ?language,
+      'consent_server_processing': ?consentServerProcessing,
+      'consent_family_data': ?consentFamilyData,
+    };
+    return Me.fromJson(
+      await _send(
+        _client.patch(_uri('/me'), headers: _headers, body: jsonEncode(body)),
+      ),
+    );
+  }
+
+  @override
+  Future<void> deleteMe() =>
+      _send(_client.delete(_uri('/me'), headers: _headers));
+
+  @override
+  Future<List<Person>> listPeople() async => [
+    for (final p in await _get('/people') as List) Person.fromJson(p),
+  ];
+
+  @override
+  Future<Person> addPerson(String name, String relation) async =>
+      Person.fromJson(
+        await _post('/people', {'name': name, 'relation': relation}),
+      );
+
+  @override
+  Future<List<Document>> listDocuments() async => [
+    for (final d in await _get('/documents') as List) Document.fromJson(d),
+  ];
+
+  @override
+  Future<Document> saveDocument(DocumentDraft draft) async =>
+      Document.fromJson(await _post('/documents', draft.toJson()));
+
+  @override
+  Future<Document> confirmDocument(
+    String id, {
+    required DateTime expiryDate,
+    DateTime? issueDate,
+  }) async => Document.fromJson(
+    await _post('/documents/$id/confirm', {
+      'expiry_date': isoDate(expiryDate),
+      if (issueDate != null) 'issue_date': isoDate(issueDate),
+    }),
+  );
+
+  @override
+  Future<void> readOnServer(
+    String personId,
+    Uint8List bytes,
+    String filename,
+    String mimeType,
+  ) async {
+    final request = http.MultipartRequest('POST', _uri('/documents/read'))
+      ..headers.addAll({
+        if (accessToken() != null) 'Authorization': 'Bearer ${accessToken()}',
+      })
+      ..fields['person_id'] = personId
+      ..files.add(
+        http.MultipartFile.fromBytes(
+          'file',
+          bytes,
+          filename: filename,
+          contentType: MediaType.parse(mimeType),
+        ),
+      );
+    await _send(_client.send(request).then(http.Response.fromStream));
+  }
+
+  @override
+  Future<Plan?> getPlan() async {
+    final body = await _get('/plan');
+    return body == null ? null : Plan.fromJson(body);
+  }
+
+  @override
+  Future<PlanAction> approve(String actionId) async =>
+      PlanAction.fromJson(await _post('/actions/$actionId/approve'));
+
+  @override
+  Future<PlanAction> reject(String actionId) async =>
+      PlanAction.fromJson(await _post('/actions/$actionId/reject'));
+}
