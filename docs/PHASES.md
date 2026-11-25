@@ -12,30 +12,33 @@ environment until the Grand Finale on 6 May 2027.
 
 | # | Phase | Dates | Sprint | Exit gate |
 |---|---|---|---|---|
-| 1 | Requirements | 25 Nov – 1 Dec | S0 | 30 survey responses · 40 test cases written |
-| 2 | Design & foundations | 25 Nov – 2 Dec | S0 | CI green on first PR · schema applied · prompts drafted |
-| 3 | Build: core slice | 2 – 8 Dec | S1 | Judge web link live (8 Dec) |
-| 4 | Build: widen | 9 – 14 Dec | S2 | Photo → approved calendar event on staging, with every "when unsure" path |
+| 1 | Requirements | 25 – 26 Nov (survey and interviews collect until 1 Dec) | S0 | Survey and interviews launched · 40 test cases written · rules evidence recorded |
+| 2 | Design & foundations | 25 – 26 Nov | S0 | Local checks green · schema and RLS tests pass on a real database · prompts and hosts decided |
+| 3 | Build: core slice | 27 Nov – 6 Dec | S1 | Judge web link live (target 6 Dec, latest 8 Dec) |
+| 4 | Build: widen | 7 – 14 Dec | S2 | Photo → approved calendar event on staging, with every "when unsure" path |
 | 5 | Test & pilot | 15 – 21 Dec | S3 | Results table with real numbers · 10 pilot users done |
 | 6 | Mobile & pitch | 22 – 28 Dec | S4 | Android build · 12 slides drafted |
 | 7 | Release | 29 Dec – 2 Jan | S5 | `v1.0` frozen 30 Dec · submitted 2 Jan |
 | 8 | Operate | Jan – May 2027 | — | Judge link live until 6 May 2027 |
 
-Phases 1 and 2 run side by side in the first week: research in the mornings, setup work in the
-afternoons. From phase 3 on, each phase is one weekly sprint: plan on Monday, then demo and a
-full test run on Friday.
+**Re-planned 25 Nov:** Phases 1 and 2 were compressed into two days (25–26 Nov) so that
+building starts on 27 Nov, five days early. Only the survey and interviews keep running until
+1 Dec, because they wait on other people. Later milestones keep their dates, so the time gained
+becomes buffer. From phase 3 on, each phase is one sprint: plan at the start, then a demo and a
+full test run at the end.
 
 ```mermaid
 gantt
     dateFormat YYYY-MM-DD
     axisFormat %d %b
     section Plan
-    1 Requirements           :p1, 2026-11-25, 2026-12-02
-    2 Design & foundations   :p2, 2026-11-25, 2026-12-03
+    1 Requirements           :p1, 2026-11-25, 2026-11-27
+    Survey and interviews    :p1b, 2026-11-25, 2026-12-02
+    2 Design & foundations   :p2, 2026-11-25, 2026-11-27
     section Build
-    3 Core slice             :p3, 2026-12-02, 2026-12-09
-    Judge link live          :milestone, 2026-12-08, 0d
-    4 Widen                  :p4, 2026-12-09, 2026-12-15
+    3 Core slice             :p3, 2026-11-27, 2026-12-07
+    Judge link live          :milestone, 2026-12-06, 0d
+    4 Widen                  :p4, 2026-12-07, 2026-12-15
     section Prove
     5 Test & pilot           :p5, 2026-12-15, 2026-12-22
     6 Mobile & pitch         :p6, 2026-12-22, 2026-12-29
@@ -47,45 +50,47 @@ gantt
 
 ---
 
-## Phase 1 · Requirements (25 Nov – 1 Dec)
+## Phase 1 · Requirements (25 – 26 Nov)
 
 **Goal:** replace every **[To validate]** guess in the spec with evidence, and write the tests
 before the code.
 
-| ID | Deliverable |
-|---|---|
-| D-021 | Survey, 30 responses: which documents, missed deadlines, fines paid, time at typing centres |
-| D-022 | 5 interviews: residents, a sponsor with family, one PRO / HR person |
-| D-023 | Labelled sample documents for Emirates ID, visa, tenancy and insurance, in Arabic and English. Synthetic, watermarked SAMPLE |
-| D-020 | 40 golden cases in `eval/cases/`, each with the expected fields and plan order. Include unclear photos, unknown types, conflicts and injected text |
-| D-024 | Each dependency rule checked against ICP, GDRFA and DLD/Ejari, with the exact source URL |
+| ID | Deliverable | State (25 Nov) |
+|---|---|---|
+| D-021 | Survey, 30 responses: which documents, missed deadlines, fines paid, time at typing centres | Questions ready in [research/survey.md](research/survey.md). **You:** publish and post today; collect until 1 Dec |
+| D-022 | 5 interviews: residents, a sponsor with family, one PRO / HR person | Script ready in [research/interview-guide.md](research/interview-guide.md). **You:** book 5 calls by 1 Dec |
+| D-023 | Labelled sample documents for Emirates ID, visa, tenancy and insurance, in Arabic and English. Synthetic, watermarked SAMPLE | Done: 39 images (PR #3) |
+| D-020 | 40 golden cases in `eval/cases/`, each with the expected fields and plan order. Include unclear photos, unknown types, conflicts and injected text | Done: 40 cases, plan orders verified against the code (PR #3) |
+| D-024 | Each dependency rule checked against ICP, GDRFA and DLD/Ejari, with the exact source URL | Evidence in [research/rules-evidence.md](research/rules-evidence.md); only secondary sources found, so all rules stay [Simulated]. **You:** 30-minute check on the official portals |
 
-**Exit gate:** 30 responses in; 40 cases committed; each rule either verified with a source or
-labelled [Simulated].
+**Exit gate:** survey and interviews launched (responses keep coming until 1 Dec); 40 cases
+committed; each rule either verified with a source or labelled [Simulated]. **Met on 25 Nov**
+except launching the survey and interviews, which needs you.
 
 **Risk:** too few survey responses. Post in two community groups on day 1 and send reminders on day 3.
 
-## Phase 2 · Design & foundations (25 Nov – 2 Dec)
+## Phase 2 · Design & foundations (25 – 26 Nov)
 
-**Goal:** the slice in phase 3 can start on 2 Dec without any setup work left.
+**Goal:** the slice in phase 3 can start on 27 Nov without any setup work left.
 
-| ID | Deliverable | State |
+| ID | Deliverable | State (25 Nov) |
 |---|---|---|
-| D-001, D-008 | GitHub repo, branch protection, secret scanning | To do |
-| D-002, D-003, D-007 | Monorepo, pre-commit, PR template | Written locally |
-| D-004, D-005, D-006 | CI: lint + test, migrations + RLS tests, eval job | Written |
-| D-010, D-015 | Supabase local + staging, private document bucket | To do |
-| D-011, D-012, D-014 | Schema, row-level security, audit log | Written, not yet run on a database |
-| D-013 | Rules seed (filled in from D-024) | Placeholders |
-| D-025 | Reader and Planner prompts with JSON output schemas | To do |
-| D-026 | Short decision records: container host, web hosting, open-model API | To do |
+| D-001, D-008 | GitHub repo, branch protection, secret scanning | Repo done. Branch protection and secret scanning need a paid plan on private repos: replaced by gitleaks |
+| D-002, D-003, D-007 | Monorepo, pre-commit, PR template | Done; hooks installed and passing on all files |
+| D-004, D-005, D-006 | CI: lint + test, migrations + RLS tests, eval job | Written; Actions off by decision ([CI_PLAN.md](CI_PLAN.md)); same checks run locally |
+| D-010, D-015 | Supabase local + staging, private document bucket | Local done, bucket and policies created. **You:** create the staging project (needs your Supabase account) |
+| D-011, D-012, D-014 | Schema, row-level security, audit log | Done: applied to a real Supabase database, 10 of 10 RLS tests pass |
+| D-013 | Rules seed (filled in from D-024) | Done, with evidence notes; unverified until D-024 |
+| D-025 | Reader and Planner prompts with JSON output schemas | Done (PR #2) |
+| D-026 | Short decision records: container host, web hosting, open-model API | Done: [adr/](adr/) (Fly.io, Cloudflare Pages, OpenRouter + Qwen3-VL) |
 
-**Exit gate:** CI green on the first PR; migrations applied to staging; hosts chosen.
+**Exit gate:** local checks green; migrations and RLS tests pass on a real database; hosts chosen.
+**Met on 25 Nov**, except the staging Supabase project, which needs your account.
 
 **Risk:** time lost comparing hosting options. Limit D-026 to one hour per decision; any choice
 can be changed after submission.
 
-## Phase 3 · Build: core slice (2 – 8 Dec)
+## Phase 3 · Build: core slice (27 Nov – 6 Dec)
 
 **Goal:** one thin path through every layer: a photo goes in, a plan comes out, the user approves
 it, and a calendar event is created.
@@ -96,7 +101,7 @@ it, and a calendar event is created.
 | Agents | D-031 model gateway · D-032 Reader · D-033 LangGraph with approval interrupts · D-034 80% confidence gate · D-035 Planner · D-036 Doer |
 | App | D-040 shell and upload · D-041 plan screen (approve / edit / reject) · D-042 confirm-date screen |
 | Infra | D-045 backend on staging · D-046 Flutter Web hosted |
-| **Milestone** | **D-049 judge web link live with test login and sample documents (8 Dec)** |
+| **Milestone** | **D-049 judge web link live with test login and sample documents (target 6 Dec, latest 8 Dec)** |
 
 **Exit gate:** a judge can log in on the web link, upload a sample Emirates ID and visa, approve
 the plan, and download the calendar event.
@@ -104,7 +109,7 @@ the plan, and download the calendar event.
 **Risk:** vision-model extraction is slow or inaccurate. Ship the slice with the English Emirates ID
 first and add the other three types in phase 4.
 
-## Phase 4 · Build: widen (9 – 14 Dec)
+## Phase 4 · Build: widen (7 – 14 Dec)
 
 **Goal:** all four document types, the daily Watcher, and every "when unsure or it fails" path
 from the Agent Card.
