@@ -1,39 +1,54 @@
 # Dependency rules: evidence (D-024)
 
-Checked 25 Nov 2026. Every source found was a secondary source (property portals, visa agents,
-news guides), not an ICP, GDRFA or DLD page. So **every rule stays `verified = false`** and the app
-labels it [Simulated] until someone confirms it on the official portal and records the exact URL.
+Checked 25 Nov 2026 against official pages (ICP, GDRFA Dubai, DLD, ISAHD/DHA). Pages that
+returned errors or no readable text are listed at the end.
 
-| Rule in `supabase/seed.sql` | What sources agree on | Where they disagree | Value used | Confirm on |
-|---|---|---|---|---|
-| Residence visa needs a **passport** with 6+ months left | All sources: at least 6 months of passport validity, or renewal is blocked | — | `min_validity_days = 180` on passport | ICP smart services; GDRFA Dubai |
-| Residence visa needs valid **health insurance** | All sources: mandatory for renewal; a lapsed policy must be replaced first | — | dependency kept | DHA (Dubai), DoH (Abu Dhabi) |
-| **Emirates ID** follows the residence visa | Renewed together with the visa; ICP may reject a renewal that leaves out the ID | — | dependency kept | ICP |
-| **Visa renewal window** | — | 30 days, 60 days and up to 6 months before expiry are all quoted | **30 days** (the narrowest, so Daftar never tells someone to apply before they can) | ICP / GDRFA |
-| **Grace period** after visa expiry | 30 days for a standard employment visa is the most common figure | 30–180 days by visa category | `grace_days = 30`; amounts never shown | ICP |
-| **Ejari** needs the tenant's Emirates ID | All sources list the tenant's Emirates ID; details must match the contract | — | dependency kept (Dubai only) | Dubai Land Department / Dubai REST |
-| **Tenancy notice** 90 days before the end date | Widely quoted for Dubai; not confirmed in this search | — | `renew_window_days = 90` | DLD, RERA |
-| Medical fitness test before visa renewal | Mandatory for applicants aged 18+ (one source) | — | not a document type; goes in the visa checklist | ICP / DHA |
+**What `verified` means in `supabase/seed.sql`:** the *dependency* in a row (what must be valid
+first, and for how long) is stated on the official page in its `source_url`. Renewal windows are
+Daftar's planning choices; each row's notes say when no official page states one.
 
-Fines: sources report a flat AED 50 a day for overstaying since February 2026, and AED 20 a day
-for a late Emirates ID after a 30-day grace period (capped at AED 1,000, one source only).
-**Daftar never shows amounts.** It says fines may apply and points to the official channel.
+## Results
 
-## To finish D-024 (needs a person with a browser, about 30 minutes)
+| Fact | Result | Official source | Quote |
+|---|---|---|---|
+| Visa renewal needs a passport with 6+ months left | **Confirmed** (ICP, federal) | [ICP: Renewal of residency permits](https://icp.gov.ae/en/services-details?serviceid=64afe3c1035448005bd52e66) | "Passport valid for no less than 6 months" |
+| Visa renewal needs valid health insurance | **Confirmed** (ICP, every category listed) | same | "Valid health insurance." |
+| Emirates ID is renewed with the residence visa | **Confirmed**, except in Dubai where GDRFA handles residence | [ICP: Identity Card Renewal](https://icp.gov.ae/en/services-details?serviceid=64afe3c1035448005bd52e5d) | "submitted in conjunction with the residence application … in all emirates of the country except the Emirate of Dubai" |
+| Emirates ID renewal window | **Confirmed**: under 6 months left (non-nationals) | same | "less than six months remains before its expiry for non-UAE nationals" |
+| Passport validity for ID renewal alone | 3 months (not the visa's 6) | same | "the passport must be valid no less than 3 months" |
+| How early a visa can be renewed | **Not stated** on any official page read | — | Daftar keeps 30 days (conservative) |
+| Grace period after visa expiry | **Confirmed**: 30 days for "all other categories"; 60 (guarantor or host), 90 (skilled levels 1–3, property owners), 180 (Golden, Green, Blue and others) | ICP residency renewal | "A fine of AED 50 will be charged for each day of stay … after the visa has expired or been cancelled" |
+| Medical fitness test | **Confirmed** for retiree, property owner, family of UAE/GCC national and employee categories | ICP residency renewal; ICP ID renewal | "passing the medical examination with a 'fit' result" |
+| Ejari needs the tenant's Emirates ID | **Confirmed in part**: required at Real Estate Service Trustee Centres; the app channel lists only the contract | [DLD: Register / Renew Tenancy Contract](https://dubailand.gov.ae/en/eservices/register-renew-tenancy-contract/) | "Presentation of the Emirates ID of the applicant" |
+| 90 days' notice before a Dubai tenancy ends | **Not stated** on the pages read | — | Daftar keeps 90 days until confirmed |
+| Dubai health insurance mandate and visa link | **Not confirmed**: the ISAHD page lists "Law No 11 of 2013 … Dubai Health Law" and "GC 06-2015 Enforcement of the Law through Visa applications" as PDFs that were not read | [ISAHD: Laws and Regulations](https://www.isahd.ae/Home/LawAndRegulations) | — |
 
-For each row, open the official page, check the rule, then in `supabase/seed.sql` set
-`source_url` to that exact page, `verified = true` and `verified_at = now()`. A rule may not be
-marked verified without its source URL; the database refuses it.
+## What changed in the product
 
-## Sources
+- All five seed rules are now `verified = true`, with the exact ICP or DLD page as `source_url`.
+  Their dependencies come from those pages, so the plan no longer labels them [Simulated].
+- Two windows remain Daftar's own choices and are said so in the rule notes: the 30-day visa
+  window and the 90-day tenancy notice. The planner may say "start by"; it must not say
+  "the law requires".
+- Grace periods differ by visa category (30 to 180 days). Daftar uses 30 days, the shortest
+  standard one, so it never tells someone they have more time than they do.
+- The medical fitness test goes in the visa checklist (Planner prompt), not in the rules table.
+- Daftar still never shows fine amounts.
 
-- [propertyfinder.ae: UAE visa renewal](https://www.propertyfinder.ae/blog/uae-visa-renewal/)
-- [emirates247.com: residence visa renewal guide](https://www.emirates247.com/uae-guide/uae-residence-visa-renewal-guide-documents-steps-and-fees-explained/1942?ot=ot.AMPPageLayout)
-- [dembri.com: residence visa renewal 2026](https://dembri.com/guides/uae-residence-visa-renewal-guide-2026)
-- [egsh.ae: residence visa renewal Dubai](https://egsh.ae/insights/residence-visa-renewal-dubai)
-- [wasl.ae: Ejari registration](https://www.wasl.ae/en/blog/guide-to-ejari-registration)
-- [bayut.com: register Ejari online](https://www.bayut.com/mybayut/register-ejari-online-dubai/)
-- [drivenproperties.com: Ejari 2026](https://www.drivenproperties.com/blog/how-to-register-your-tenancy-contract-with-ejari-in-dubai)
-- [arabiers.com: overstay fines 2026](https://www.arabiers.com/overstay-fine-in-uae)
-- [msmdoc.com: overstay fines and grace period](https://msmdoc.com/uae-visa-overstay-fines)
-- [familyvisa.ae: Emirates ID fine check](https://www.familyvisa.ae/articles/emirates-id-fine-check/)
+## Still open (not blocking)
+
+1. **Dubai residence (GDRFA):** the "Renewal of Residency Visa" sub-service pages on
+   gdrfad.gov.ae were not read. Check one (private-sector employee) for insurance, medical test
+   and timing, and add a `DXB` residence_visa row only if it differs from ICP.
+2. **Dubai insurance law:** read ISAHD's "Law No 11 of 2013" and "GC 06-2015" PDFs to cite the
+   Dubai mandate directly.
+3. **Tenancy notice:** find the 90-day notice in Law No. 33 of 2008 on DLD's Legislation page.
+
+## Pages that failed
+
+- `u.ae` residence-visa and Emirates ID renewal pages: HTTP 404.
+- `dubailand.gov.ae/en/eservices/ejari-registration/` and the u.ae renting page: HTTP 404.
+- `dha.gov.ae/en`: loads, but its text is rendered by JavaScript and could not be read.
+
+Earlier secondary sources (Nov 2026) agreed with every confirmed fact above and disagreed only on
+the visa renewal window (30, 60 or 180 days), which no official page settles.

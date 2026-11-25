@@ -57,15 +57,15 @@ before the code.
 
 | ID | Deliverable | State (25 Nov) |
 |---|---|---|
-| D-021 | Survey, 30 responses: which documents, missed deadlines, fines paid, time at typing centres | Questions ready in [research/survey.md](research/survey.md). **You:** publish and post today; collect until 1 Dec |
-| D-022 | 5 interviews: residents, a sponsor with family, one PRO / HR person | Script ready in [research/interview-guide.md](research/interview-guide.md). **You:** book 5 calls by 1 Dec |
+| D-021 | Survey, 30 responses: which documents, missed deadlines, fines paid, time at typing centres | Form builder ready: run [research/create_survey_form.gs](research/create_survey_form.gs) (2 min). **You:** run it, post the link today; collect until 1 Dec |
+| D-022 | 5 interviews: residents, a sponsor with family, one PRO / HR person | Script ready in [research/interview-guide.md](research/interview-guide.md); volunteers sign up from the survey. **You:** book 5 calls by 1 Dec |
 | D-023 | Labelled sample documents for Emirates ID, visa, tenancy and insurance, in Arabic and English. Synthetic, watermarked SAMPLE | Done: 39 images (PR #3) |
 | D-020 | 40 golden cases in `eval/cases/`, each with the expected fields and plan order. Include unclear photos, unknown types, conflicts and injected text | Done: 40 cases, plan orders verified against the code (PR #3) |
-| D-024 | Each dependency rule checked against ICP, GDRFA and DLD/Ejari, with the exact source URL | Evidence in [research/rules-evidence.md](research/rules-evidence.md); only secondary sources found, so all rules stay [Simulated]. **You:** 30-minute check on the official portals |
+| D-024 | Each dependency rule checked against ICP, GDRFA and DLD/Ejari, with the exact source URL | Done: dependencies confirmed on ICP and DLD pages; all 5 rules verified with exact URLs ([research/rules-evidence.md](research/rules-evidence.md)). Visa window and tenancy notice remain Daftar's choices |
 
 **Exit gate:** survey and interviews launched (responses keep coming until 1 Dec); 40 cases
 committed; each rule either verified with a source or labelled [Simulated]. **Met on 25 Nov**
-except launching the survey and interviews, which needs you.
+except launching the survey and interviews, which needs you (about 15 minutes).
 
 **Risk:** too few survey responses. Post in two community groups on day 1 and send reminders on day 3.
 

@@ -1,8 +1,12 @@
 # Survey: renewing documents in the UAE (D-021)
 
 **Goal:** 30 responses by 1 Dec. They replace every **[To validate]** in Daftar.md (problem size,
-cost, willingness to pay). Paste the questions below into Google Forms or Microsoft Forms.
-It takes about 4 minutes. Collect no names, emails or ID numbers.
+cost, willingness to pay). It takes respondents about 4 minutes and collects no names, emails or
+ID numbers.
+
+**Fastest way to publish (2 minutes):** run [create_survey_form.gs](create_survey_form.gs) at
+script.google.com. It creates this exact form, a separate interview sign-up form linked from the
+thank-you message, and one spreadsheet for all responses, then prints the links.
 
 **Where to post (day 1), with a reminder on day 3:** two UAE community groups (Facebook or
 WhatsApp, e.g. neighbourhood or nationality groups), LinkedIn, your workplace, and friends who
@@ -64,8 +68,8 @@ sponsor family members. Ask each respondent to forward it to one person.
     you would pay per month?** *(one)*
     Nothing, only if free · AED 5 · AED 10 · AED 20 · AED 30 or more
 14. **Anything else about renewals that frustrates you?** *(optional, short text)*
-15. **May I contact you for a 20-minute interview?** *(optional)* If yes, leave a phone number or
-    email here. It is stored separately from your answers.
+15. **Interview sign-up:** not a question in the survey. The thank-you message links to a
+    separate sign-up form, so contact details never sit next to anonymous answers.
 
 ---
 
