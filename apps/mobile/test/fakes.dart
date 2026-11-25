@@ -160,13 +160,33 @@ class FakeApi implements DaftarApi {
     DateTime? issueDate,
   }) async => documents.first;
 
+  /// What the next server read returns, or throws.
+  Object readResult = ReadResult(
+    document: Document(
+      id: 'd9',
+      personId: 'p1',
+      type: DocType.residenceVisa,
+      status: 'confirmed',
+      expiryDate: DateTime(2027, 2, 14),
+      issueDate: DateTime(2025, 2, 15),
+      needsConfirming: const [],
+    ),
+    suspiciousText: false,
+  );
+  final reads = <String>[];
+
   @override
-  Future<void> readOnServer(
+  Future<ReadResult> readOnServer(
     String personId,
     Uint8List bytes,
     String filename,
     String mimeType,
-  ) async {}
+  ) async {
+    reads.add(filename);
+    final result = readResult;
+    if (result is ApiException) throw result;
+    return result as ReadResult;
+  }
 
   @override
   Future<Plan?> getPlan() async => plan;

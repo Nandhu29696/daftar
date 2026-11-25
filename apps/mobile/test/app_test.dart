@@ -1,7 +1,12 @@
+import 'dart:typed_data';
+
 import 'package:daftar/app/app.dart';
+import 'package:daftar/data/api.dart';
+import 'package:daftar/data/models.dart';
 import 'package:daftar/widgets/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 
 import 'fakes.dart';
 
@@ -152,4 +157,84 @@ void main() {
     ); // never guessed: saved as needing a date
     expect(find.text('Hello, Aisha'), findsOneWidget);
   });
+
+  group('reading on the server', () {
+    setUp(() => ImagePickerPlatform.instance = _FakeCamera());
+
+    Future<void> takePhotoOnServer(WidgetTester tester, FakeApi api) async {
+      await pumpApp(tester, api: api);
+      await tester.tap(find.byTooltip('Add a document'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text("On Daftar's server"));
+      await tester.tap(find.text('Take photo'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a confident read is saved and the user goes Home', (
+      tester,
+    ) async {
+      final api = FakeApi();
+      await takePhotoOnServer(tester, api);
+      expect(api.reads, ['visa.jpg']);
+      expect(
+        find.text('Saved your Residence visa, valid until 14 Feb 2027.'),
+        findsOneWidget,
+      );
+      expect(find.text('Hello, Aisha'), findsOneWidget);
+    });
+
+    testWidgets('unsure dates send the user to check them', (tester) async {
+      final api = FakeApi()
+        ..readResult = ReadResult(
+          document: Document(
+            id: 'd9',
+            personId: 'p1',
+            type: DocType.tenancyContract,
+            status: 'needs_confirmation',
+            expiryDate: DateTime(2099, 12, 31),
+            issueDate: null,
+            needsConfirming: const ['expiry_date'],
+          ),
+          suspiciousText: true,
+        );
+      await takePhotoOnServer(tester, api);
+      expect(
+        find.text(
+          'Please check the dates on your Tenancy contract. It had text telling '
+          'Daftar what to do, which was ignored.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.widgetWithText(StatusPill, 'Check date'), findsWidgets);
+    });
+
+    testWidgets('an unreadable photo asks for a retake and stays put', (
+      tester,
+    ) async {
+      final api = FakeApi()
+        ..readResult = const ApiException(
+          422,
+          'retake_needed',
+          "The expiry date couldn't be read (glare, bottom right). "
+              'Take the photo again in good light.',
+        );
+      await takePhotoOnServer(tester, api);
+      expect(find.textContaining('glare, bottom right'), findsOneWidget);
+      expect(find.text('Take photo'), findsOneWidget);
+    });
+  });
+}
+
+/// The camera, in tests: always returns a small JPEG named visa.jpg.
+class _FakeCamera extends ImagePickerPlatform {
+  @override
+  Future<XFile?> getImageFromSource({
+    required ImageSource source,
+    ImagePickerOptions options = const ImagePickerOptions(),
+  }) async => XFile.fromData(
+    Uint8List.fromList(const [0xff, 0xd8, 0xff, 0xd9]),
+    name: 'visa.jpg',
+    path: 'visa.jpg',
+    mimeType: 'image/jpeg',
+  );
 }
