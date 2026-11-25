@@ -78,8 +78,7 @@ IMPORTANT
     repo. A pre-commit check refuses commits that try.
   - Never give the service-role / secret key to the app.
 
-The hosted project (SUPABASE_URL=https://<project>.supabase.co) does not have Daftar's tables
-yet. Use the local values above until Step 11 is done.
+.env is the LOCAL settings file. UAT settings live in services\api\.env.uat (Step 11).
 
 
 ----------------------------------------------------------------------------------------
@@ -150,6 +149,23 @@ Or serve it on a fixed address and open http://127.0.0.1:5173 yourself:
 
 Android emulator: use 10.0.2.2 instead of 127.0.0.1 in both URLs.
 
+Android phone over USB (USB debugging on; check with "flutter devices"):
+The phone reaches the API and Supabase on this PC through adb, so the URLs stay 127.0.0.1.
+Run the two "adb reverse" lines again whenever the cable is reconnected.
+
+    adb reverse tcp:8000 tcp:8000
+    adb reverse tcp:54321 tcp:54321
+    cd X:\apps\mobile
+    flutter build apk --debug `
+      --dart-define=API_BASE_URL=http://127.0.0.1:8000 `
+      --dart-define=SUPABASE_URL=http://127.0.0.1:54321 `
+      --dart-define=SUPABASE_ANON_KEY=<PUBLISHABLE_KEY from Step 2>
+    adb install -r build\app\outputs\flutter-apk\app-debug.apk
+
+The first Android build takes 5-10 minutes. (flutter run -d <device id> with the same
+--dart-define values also works and adds hot reload.) Debug builds allow plain http for this;
+release builds need https URLs.
+
 
 ----------------------------------------------------------------------------------------
 STEP 8. TRY IT
@@ -198,21 +214,31 @@ STEP 10. STOP EVERYTHING
 
 
 ----------------------------------------------------------------------------------------
-STEP 11. LATER: USE THE HOSTED SUPABASE PROJECT INSTEAD OF LOCAL (not done yet)
+STEP 11. LOCAL vs UAT (switch with one setting, no code changes)
 ----------------------------------------------------------------------------------------
-This changes the live project, so do it deliberately:
+                 Database + sign-in                          API settings file   App file
+    local        Supabase on this PC (npx supabase start)    services\api\.env   env\local.json
+    uat          hosted project yczqqqyypyictlvdncgv (Seoul) services\api\.env.uat env\uat.json
 
-    npx supabase login
-    npx supabase link --project-ref <project ref from the dashboard URL>
-    npx supabase db push        # applies supabase\migrations to the hosted database
-    (then run supabase\seed.sql once in the dashboard SQL editor for the renewal rules)
+UAT already has all tables, security rules, renewal rules and the documents bucket
+(pushed 25 Nov). See them in the Supabase dashboard -> Table Editor.
 
-Then in services\api\.env:
-    SUPABASE_URL=https://<project ref>.supabase.co
-    SUPABASE_JWT_SECRET=        (empty: new projects also sign with ES256 keys)
-    DATABASE_URL=<"Session pooler" connection string from Dashboard -> Connect,
-                  with SUPABASE_DB_PASSWORD in it>
-And run the app with the hosted URL and the project's publishable key (Dashboard -> API Keys).
+API against UAT on this PC:
+    $env:DAFTAR_ENV = "uat"
+    uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
+    Remove-Item Env:DAFTAR_ENV           # back to local
+
+App against an environment (X:\apps\mobile):
+    flutter run -d chrome --dart-define-from-file=env/local.json
+    flutter build apk --release --dart-define-from-file=env/uat.json
+In env\uat.json, fill API_BASE_URL (the VPS address) and SUPABASE_ANON_KEY
+(Dashboard -> Project Settings -> API Keys -> publishable key).
+
+Deploy the API to the VPS: see deploy\README.md
+    bash deploy/deploy.sh <user>@<server-ip> <api-domain> uat
+
+New database migrations go to UAT with (Git Bash, from REPO):
+    npx supabase db push --db-url "postgresql://postgres.yczqqqyypyictlvdncgv:<url-encoded password>@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres"
 
 
 ----------------------------------------------------------------------------------------

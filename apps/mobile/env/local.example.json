@@ -1,0 +1,6 @@
+{
+  "DAFTAR_ENV": "local",
+  "API_BASE_URL": "http://127.0.0.1:8000",
+  "SUPABASE_URL": "http://127.0.0.1:54321",
+  "SUPABASE_ANON_KEY": "PUBLISHABLE_KEY_FROM_npx_supabase_status"
+}
