@@ -16,7 +16,6 @@ jobs:
   eval:
     if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'eval')
     runs-on: ubuntu-latest
-    environment: staging
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6

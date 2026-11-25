@@ -33,7 +33,7 @@ One monorepo, trunk-based: short branches off `main`, squash-merged through a PR
    `Database · migrations + RLS tests`, `App · analyze + test`, `Backend · Docker build` required.
 3. Turn on secret scanning and push protection. Dependabot config is already in `.github/`.
 4. `pipx install pre-commit && pre-commit install` (ruff, gitleaks, YAML checks).
-5. Create GitHub environment `staging` with secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`,
+5. Add repository secrets (Settings → Secrets and variables → Actions; environments need a paid plan on private repos): `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`,
    `STAGING_DEPLOY_HOOK`, `MODEL_GATEWAY_URL`, `MODEL_API_KEY` and variables
    `SUPABASE_PROJECT_REF`, `STAGING_API_URL`.
 

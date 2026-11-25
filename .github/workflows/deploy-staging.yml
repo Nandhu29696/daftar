@@ -18,7 +18,6 @@ permissions:
 jobs:
   deploy:
     runs-on: ubuntu-latest
-    environment: staging
     env:
       IMAGE: ghcr.io/${{ github.repository }}/api
       HAS_SUPABASE: ${{ secrets.SUPABASE_ACCESS_TOKEN != '' }}
