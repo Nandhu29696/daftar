@@ -7,11 +7,11 @@ the **daftar-api** repository
 ## Run
 
 ```sh
-flutter run -d chrome \
-  --dart-define=API_BASE_URL=http://127.0.0.1:8000 \
-  --dart-define=SUPABASE_URL=http://127.0.0.1:54321 \
-  --dart-define=SUPABASE_ANON_KEY=ANON_KEY_FROM_SUPABASE_STATUS
+flutter run -d chrome --dart-define-from-file=env/local.json
 ```
+
+The environment files (`env/local.json`, `env/uat.json`) are explained in
+[env/README.md](env/README.md).
 
 Without the Supabase values the app opens on the sign-in screen and explains what is missing.
 The anon key is public by design; never pass a service-role key to the app.
@@ -22,14 +22,6 @@ The anon key is public by design; never pass a service-role key to the app.
 dart format lib test && flutter analyze && flutter test
 ```
 
-**Windows:** the project folder name contains an em dash (—), which crashes the Dart analysis
-server. Map the repo to a plain drive letter first and run the commands from there:
-
-```powershell
-subst X: "D:\project\AI Modules\Dubai AI Agent competition\Daftar — Personal AI Agent for UAE Life Admin"
-cd X:\apps\mobile
-```
-(`subst X: /D` removes the mapping.)
 
 ## Layout
 

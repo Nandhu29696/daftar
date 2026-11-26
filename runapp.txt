@@ -1,11 +1,14 @@
 DAFTAR: HOW TO SET UP AND RUN (WINDOWS)
 =======================================
 
-Two repositories, side by side:
-    APP REPO  daftar      D:\project\AI Modules\Dubai AI Agent competition\Daftar — Personal AI Agent for UAE Life Admin
-                          (Flutter app, docs)
-    API REPO  daftar-api  D:\project\AI Modules\Dubai AI Agent competition\daftar-api
-                          (API, agents, Supabase migrations, golden-case eval, VPS deploy)
+Two repositories in one folder, opened together in VS Code:
+    D:\project\AI Modules\Dubai AI Agent competition\Daftar\
+        daftar.code-workspace   <- File -> Open Workspace from File (or: code daftar.code-workspace)
+        app\   APP REPO  github.com/Nandhu29696/daftar       Flutter app, docs
+        api\   API REPO  github.com/Nandhu29696/daftar-api   API, agents, Supabase migrations,
+                                                            golden-case eval, VPS deploy
+The workspace has Run and Debug entries: "API: uvicorn", "App: Chrome", "App: Android phone"
+and "API + App (Chrome)" to start both.
 
 Database and sign-in run on the hosted Supabase project (no local Supabase, no Docker needed):
     https://supabase.com/dashboard/project/yczqqqyypyictlvdncgv
@@ -31,15 +34,16 @@ STEP 0. INSTALL THE TOOLS (once)
 ----------------------------------------------------------------------------------------
 STEP 1. GET THE CODE (once)
 ----------------------------------------------------------------------------------------
-    cd "D:\project\AI Modules\Dubai AI Agent competition"
-    git clone https://github.com/Nandhu29696/daftar.git
-    git clone https://github.com/Nandhu29696/daftar-api.git
+    mkdir "D:\project\AI Modules\Dubai AI Agent competition\Daftar"
+    cd "D:\project\AI Modules\Dubai AI Agent competition\Daftar"
+    git clone https://github.com/Nandhu29696/daftar.git app
+    git clone https://github.com/Nandhu29696/daftar-api.git api
 
 
 ----------------------------------------------------------------------------------------
 STEP 2. API SETTINGS (once)  -- API REPO
 ----------------------------------------------------------------------------------------
-    cd "D:\project\AI Modules\Dubai AI Agent competition\daftar-api"
+    cd "D:\project\AI Modules\Dubai AI Agent competition\Daftar\api"
     copy .env.example .env       # only if .env does not exist yet
 
 In .env set (values from the Supabase dashboard and console.groq.com):
@@ -83,7 +87,7 @@ Check (venv active):
 ----------------------------------------------------------------------------------------
 STEP 4. RUN THE API  (terminal 1, leave open)  -- API REPO
 ----------------------------------------------------------------------------------------
-    cd "D:\project\AI Modules\Dubai AI Agent competition\daftar-api"
+    cd "D:\project\AI Modules\Dubai AI Agent competition\Daftar\api"
     .\.venv\Scripts\Activate.ps1
     uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 
@@ -102,7 +106,7 @@ A "self" person and the user's profile are created automatically.
 ----------------------------------------------------------------------------------------
 STEP 6. APP SETTINGS (once)  -- APP REPO
 ----------------------------------------------------------------------------------------
-    cd "D:\project\AI Modules\Dubai AI Agent competition\Daftar — Personal AI Agent for UAE Life Admin\apps\mobile"
+    cd "D:\project\AI Modules\Dubai AI Agent competition\Daftar\app\apps\mobile"
     copy env\local.example.json env\local.json
     copy env\uat.example.json env\uat.json
 
@@ -115,11 +119,7 @@ Fill SUPABASE_ANON_KEY in both with the PUBLISHABLE key
 ----------------------------------------------------------------------------------------
 STEP 7. RUN THE APP  (terminal 2)  -- APP REPO
 ----------------------------------------------------------------------------------------
-The app folder name contains an em dash (—), which crashes Flutter's analyzer on Windows.
-Map it to drive X: first (once per Windows login):
-
-    subst X: "D:\project\AI Modules\Dubai AI Agent competition\Daftar — Personal AI Agent for UAE Life Admin"
-    cd X:\apps\mobile
+    cd "D:\project\AI Modules\Dubai AI Agent competition\Daftar\app\apps\mobile"
     flutter pub get
 
 In Chrome:
@@ -164,7 +164,7 @@ Database tests (they create and delete test accounts, so they run only when aske
     pytest -q
     Remove-Item Env:TEST_DATABASE_URL
 
-App (X:\apps\mobile):
+App (app\apps\mobile):
     dart format lib test
     flutter analyze
     flutter test
@@ -194,8 +194,7 @@ See deploy\README.md. In short (Git Bash):
 ----------------------------------------------------------------------------------------
 STEP 12. STOP
 ----------------------------------------------------------------------------------------
-    Ctrl+C in terminal 1 (API) and terminal 2 (app)
-    subst X: /D                 # removes the X: drive
+    Ctrl+C in terminal 1 (API) and terminal 2 (app), or Stop in VS Code's Run and Debug
 
 
 ----------------------------------------------------------------------------------------
@@ -210,7 +209,5 @@ App shows "Can't reach Daftar"
 Browser console shows a CORS error
     -> ENV must be "development" for localhost; for a deployed site add its address to
        CORS_ORIGINS in the settings file.
-Flutter analyzer crashes with FormatException
-    -> run Flutter from X:\apps\mobile, not the real path (Step 7).
 Port already in use
     -> netstat -ano | findstr :8000   then   taskkill /PID <pid> /F
