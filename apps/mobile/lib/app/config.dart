@@ -24,6 +24,10 @@ abstract final class AppConfig {
     defaultValue: 'ae.daftar.daftar://auth-callback',
   );
 
+  /// Address of the web app, which also serves privacy.html and terms.html (D-086).
+  /// Empty: the phone app hides those links.
+  static const webBaseUrl = String.fromEnvironment('WEB_BASE_URL');
+
   static bool get isProd => envName == 'prod';
 
   static bool get hasSupabase =>
