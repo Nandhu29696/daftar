@@ -119,6 +119,14 @@ automatically.
 
 Open email links on the phone that has the app installed; the link opens the app.
 
+Two-step sign-in (D-044): Privacy -> Two-step sign-in -> set up an authenticator app
+(Google/Microsoft Authenticator). Supabase has authenticator-app MFA on by default:
+    Dashboard -> Authentication -> Multi-Factor -> "TOTP (App Authenticator)" = Enabled
+Once a user turns it on, the API and the database refuse that user's data until the
+6-digit code is entered (migration 20261127000001_mfa.sql, error code mfa_required).
+Locked out (lost phone)? Dashboard -> Authentication -> Users -> the user -> remove the
+MFA factor.
+
 
 ----------------------------------------------------------------------------------------
 STEP 6. APP SETTINGS (once)  -- APP REPO

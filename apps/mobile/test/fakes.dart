@@ -38,6 +38,7 @@ class FakeAuth extends ChangeNotifier implements AuthService {
   @override
   Future<void> signOut() async {
     signedIn = false;
+    mfaVerified = false;
     recovering = false;
     notifyListeners();
   }
@@ -70,6 +71,62 @@ class FakeAuth extends ChangeNotifier implements AuthService {
   Future<void> setNewPassword(String password) async {
     this.password = password;
     recovering = false;
+    notifyListeners();
+  }
+
+  // Two-step sign-in. The right code is always 123456.
+  bool authenticatorOn = false;
+  bool mfaVerified = false;
+  String? pendingFactor;
+  final cancelledFactors = <String>[];
+
+  @override
+  bool get needsMfaCode => signedIn && authenticatorOn && !mfaVerified;
+
+  void _checkCode(String code) {
+    if (code != '123456') {
+      throw const SignInException("That code didn't work.");
+    }
+  }
+
+  @override
+  Future<void> verifyMfaCode(String code) async {
+    _checkCode(code);
+    mfaVerified = true;
+    notifyListeners();
+  }
+
+  @override
+  Future<bool> hasAuthenticator() async => authenticatorOn;
+
+  @override
+  Future<MfaEnrolment> startMfaEnrolment() async {
+    pendingFactor = 'f1';
+    return const MfaEnrolment(
+      factorId: 'f1',
+      qrSvg: '<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"></svg>',
+      secret: 'SECRET',
+      uri: 'otpauth://totp/Daftar?secret=SECRET',
+    );
+  }
+
+  @override
+  Future<void> finishMfaEnrolment(String factorId, String code) async {
+    _checkCode(code);
+    pendingFactor = null;
+    authenticatorOn = true;
+    mfaVerified = true;
+  }
+
+  @override
+  Future<void> cancelMfaEnrolment(String factorId) async {
+    cancelledFactors.add(factorId);
+    pendingFactor = null;
+  }
+
+  @override
+  Future<void> removeAuthenticator() async {
+    authenticatorOn = false;
     notifyListeners();
   }
 

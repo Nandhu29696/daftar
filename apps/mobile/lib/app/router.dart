@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../data/auth.dart';
 import '../features/add/add_document_screen.dart';
 import '../features/auth/login_screen.dart';
+import '../features/auth/mfa_screens.dart';
 import '../features/auth/password_screens.dart';
 import '../features/auth/register_screen.dart';
 import '../features/documents/documents_screen.dart';
@@ -17,9 +18,14 @@ import 'theme.dart';
 const _publicPaths = {'/login', '/register', '/forgot-password'};
 
 /// Signed-out users only see the public screens; signing in or out moves them automatically.
-/// Opening a password-reset link signs the user in but holds them on /reset-password until
-/// they choose a new password.
+/// With an authenticator app set up, a password sign-in is held on /mfa until the code is
+/// entered (D-044). Opening a password-reset link signs the user in but holds them on
+/// /reset-password until they choose a new password (after the code, if they have one).
 String? authRedirect(AuthService auth, String location) {
+  if (auth.isSignedIn && auth.needsMfaCode) {
+    return location == '/mfa' ? null : '/mfa';
+  }
+  if (location == '/mfa') return auth.isSignedIn ? '/' : '/login';
   if (auth.isRecoveringPassword) {
     return location == '/reset-password' ? null : '/reset-password';
   }
@@ -44,6 +50,8 @@ GoRouter buildRouter(AuthService auth) => GoRouter(
       path: '/reset-password',
       builder: (_, _) => const ResetPasswordScreen(),
     ),
+    GoRoute(path: '/mfa', builder: (_, _) => const MfaCodeScreen()),
+    GoRoute(path: '/account/mfa', builder: (_, _) => const MfaSettingsScreen()),
     GoRoute(
       path: '/account/password',
       builder: (_, _) => const ChangePasswordScreen(),
