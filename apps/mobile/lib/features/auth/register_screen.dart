@@ -114,6 +114,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           onPressed: _busy ? null : _register,
           child: Text(_busy ? 'Creating…' : 'Create account'),
         ),
+        const GoogleButton(),
         const AgreeNote(),
       ],
     );

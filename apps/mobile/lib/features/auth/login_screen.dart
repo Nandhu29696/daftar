@@ -71,6 +71,7 @@ class _LoginScreenState extends State<LoginScreen> {
         onPressed: _busy ? null : _signIn,
         child: Text(_busy ? 'Signing in…' : 'Sign in'),
       ),
+      const GoogleButton(),
       const SizedBox(height: 20),
       Wrap(
         alignment: WrapAlignment.center,

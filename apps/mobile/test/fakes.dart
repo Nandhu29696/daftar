@@ -36,6 +36,17 @@ class FakeAuth extends ChangeNotifier implements AuthService {
   }
 
   @override
+  bool googleAvailable = false;
+  int googleSignIns = 0;
+
+  @override
+  Future<void> signInWithGoogle() async {
+    googleSignIns++;
+    signedIn = true;
+    notifyListeners();
+  }
+
+  @override
   Future<void> signOut() async {
     signedIn = false;
     mfaVerified = false;
