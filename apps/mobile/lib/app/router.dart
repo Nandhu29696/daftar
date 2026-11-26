@@ -4,6 +4,8 @@ import 'package:go_router/go_router.dart';
 import '../data/auth.dart';
 import '../features/add/add_document_screen.dart';
 import '../features/auth/login_screen.dart';
+import '../features/auth/password_screens.dart';
+import '../features/auth/register_screen.dart';
 import '../features/documents/documents_screen.dart';
 import '../features/family/family_screen.dart';
 import '../features/home/home_screen.dart';
@@ -11,17 +13,41 @@ import '../features/plan/plan_screen.dart';
 import '../features/privacy/privacy_screen.dart';
 import 'theme.dart';
 
-/// Signed-out users only see /login; signing in or out moves them automatically.
+/// Screens a signed-out user may open.
+const _publicPaths = {'/login', '/register', '/forgot-password'};
+
+/// Signed-out users only see the public screens; signing in or out moves them automatically.
+/// Opening a password-reset link signs the user in but holds them on /reset-password until
+/// they choose a new password.
+String? authRedirect(AuthService auth, String location) {
+  if (auth.isRecoveringPassword) {
+    return location == '/reset-password' ? null : '/reset-password';
+  }
+  final public = _publicPaths.contains(location);
+  if (!auth.isSignedIn) return public ? null : '/login';
+  if (public || location == '/reset-password') return '/';
+  return null;
+}
+
 GoRouter buildRouter(AuthService auth) => GoRouter(
   initialLocation: '/',
   refreshListenable: auth,
-  redirect: (context, state) {
-    final atLogin = state.matchedLocation == '/login';
-    if (!auth.isSignedIn) return atLogin ? null : '/login';
-    return atLogin ? '/' : null;
-  },
+  redirect: (context, state) => authRedirect(auth, state.matchedLocation),
   routes: [
     GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+    GoRoute(path: '/register', builder: (_, _) => const RegisterScreen()),
+    GoRoute(
+      path: '/forgot-password',
+      builder: (_, _) => const ForgotPasswordScreen(),
+    ),
+    GoRoute(
+      path: '/reset-password',
+      builder: (_, _) => const ResetPasswordScreen(),
+    ),
+    GoRoute(
+      path: '/account/password',
+      builder: (_, _) => const ChangePasswordScreen(),
+    ),
     GoRoute(path: '/add', builder: (_, _) => const AddDocumentScreen()),
     GoRoute(
       path: '/add/details',

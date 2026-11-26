@@ -4,8 +4,15 @@ import 'package:daftar/data/models.dart';
 import 'package:flutter/foundation.dart';
 
 class FakeAuth extends ChangeNotifier implements AuthService {
-  FakeAuth({this.signedIn = true});
+  FakeAuth({this.signedIn = true, this.confirmEmail = true});
   bool signedIn;
+
+  /// Like the hosted project: new accounts must open an emailed link first.
+  bool confirmEmail;
+  bool recovering = false;
+  String password = 'right';
+  final resetEmailsSentTo = <String>[];
+  final registered = <({String name, String email})>[];
 
   @override
   bool get isSignedIn => signedIn;
@@ -14,8 +21,14 @@ class FakeAuth extends ChangeNotifier implements AuthService {
   String? get accessToken => signedIn ? 'token' : null;
 
   @override
+  String? get email => signedIn ? 'aisha@example.test' : null;
+
+  @override
+  bool get isRecoveringPassword => recovering && signedIn;
+
+  @override
   Future<void> signIn(String email, String password) async {
-    if (password != 'right') {
+    if (password != this.password) {
       throw const SignInException("That email and password don't match.");
     }
     signedIn = true;
@@ -25,7 +38,50 @@ class FakeAuth extends ChangeNotifier implements AuthService {
   @override
   Future<void> signOut() async {
     signedIn = false;
+    recovering = false;
     notifyListeners();
+  }
+
+  @override
+  Future<RegisterResult> register({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    registered.add((name: name, email: email));
+    if (confirmEmail) return RegisterResult.checkEmail;
+    signedIn = true;
+    notifyListeners();
+    return RegisterResult.signedIn;
+  }
+
+  @override
+  Future<void> sendPasswordReset(String email) async =>
+      resetEmailsSentTo.add(email);
+
+  /// What opening the emailed link does.
+  void openResetLink() {
+    signedIn = true;
+    recovering = true;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> setNewPassword(String password) async {
+    this.password = password;
+    recovering = false;
+    notifyListeners();
+  }
+
+  @override
+  Future<void> changePassword({
+    required String current,
+    required String next,
+  }) async {
+    if (current != password) {
+      throw const SignInException('Your current password is not right.');
+    }
+    password = next;
   }
 }
 

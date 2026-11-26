@@ -95,12 +95,29 @@ Check: http://127.0.0.1:8000/health  ->  {"status":"ok","env":"development"}
 
 
 ----------------------------------------------------------------------------------------
-STEP 5. CREATE A SIGN-IN ACCOUNT (once)
+STEP 5. SIGN-IN SETTINGS AND A FIRST ACCOUNT (once)
 ----------------------------------------------------------------------------------------
-Until the Register screen is built (D-043), add accounts in the dashboard:
+The app has Register, Forgot password, reset from the email link, and Change password
+(Privacy -> Change password). Email links return to the app, so tell Supabase where to:
+
+    Dashboard -> Authentication -> URL Configuration
+        Site URL ......... http://localhost:3000            (leave as is for now)
+        Redirect URLs .... add  ae.daftar.daftar://auth-callback      (phone app)
+                           add  http://localhost:*                    (web build)
+    Dashboard -> Authentication -> Sign In / Providers -> Email
+        Confirm email ......... on   (new accounts open a link before first sign-in)
+        Minimum password length 8    (the app asks for 8 too)
+
+Hosted Supabase sends only a few emails an hour from its built-in mailer. For more,
+add your own SMTP under Authentication -> Emails -> SMTP Settings.
+
+Then either register in the app, or add an account in the dashboard:
     Authentication -> Users -> Add user -> Create new user
     e.g. aisha@example.com / a strong password, tick "Auto Confirm User"
-A "self" person and the user's profile are created automatically.
+A "self" person (named from the Register form, else "Me") and the profile are created
+automatically.
+
+Open email links on the phone that has the app installed; the link opens the app.
 
 
 ----------------------------------------------------------------------------------------

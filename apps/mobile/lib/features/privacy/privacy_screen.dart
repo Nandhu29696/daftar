@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/services.dart';
 import '../../app/theme.dart';
@@ -53,7 +54,8 @@ class _PrivacyBodyState extends State<_PrivacyBody> {
 
   @override
   Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.all(20),
+    // Bottom space so the last buttons clear the floating "+" button.
+    padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
     children: [
       const Text(
         'Documents are read on your phone unless you allow otherwise. '
@@ -158,6 +160,19 @@ class _PrivacyBodyState extends State<_PrivacyBody> {
         ),
       ),
       const SizedBox(height: 14),
+      if (Services.of(context).auth.email case final email?)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Text(
+            'Signed in as $email',
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Palette.muted),
+          ),
+        ),
+      OutlinedButton(
+        onPressed: () => context.push('/account/password'),
+        child: const Text('Change password'),
+      ),
       TextButton(
         onPressed: () => Services.of(context).auth.signOut(),
         child: const Text('Sign out'),
