@@ -1,12 +1,16 @@
-DAFTAR: HOW TO SET UP AND RUN THE APP (WINDOWS)
-===============================================
+DAFTAR: HOW TO SET UP AND RUN (WINDOWS)
+=======================================
+
+Two repositories, side by side:
+    APP REPO  daftar      D:\project\AI Modules\Dubai AI Agent competition\Daftar — Personal AI Agent for UAE Life Admin
+                          (Flutter app, docs)
+    API REPO  daftar-api  D:\project\AI Modules\Dubai AI Agent competition\daftar-api
+                          (API, agents, Supabase migrations, golden-case eval, VPS deploy)
 
 Database and sign-in run on the hosted Supabase project (no local Supabase, no Docker needed):
     https://supabase.com/dashboard/project/yczqqqyypyictlvdncgv
-The API runs on this PC (or the VPS), the app in Chrome or on an Android phone.
-
-Commands are for Windows PowerShell. REPO means the project folder:
-    D:\project\AI Modules\Dubai AI Agent competition\Daftar — Personal AI Agent for UAE Life Admin
+The API runs on this PC (or the VPS); the app in Chrome or on an Android phone.
+Commands are for Windows PowerShell.
 
 Addresses once running on this PC:
     App ............ http://127.0.0.1:5173
@@ -27,17 +31,18 @@ STEP 0. INSTALL THE TOOLS (once)
 ----------------------------------------------------------------------------------------
 STEP 1. GET THE CODE (once)
 ----------------------------------------------------------------------------------------
+    cd "D:\project\AI Modules\Dubai AI Agent competition"
     git clone https://github.com/Nandhu29696/daftar.git
-    cd daftar
+    git clone https://github.com/Nandhu29696/daftar-api.git
 
 
 ----------------------------------------------------------------------------------------
-STEP 2. API SETTINGS (once)
+STEP 2. API SETTINGS (once)  -- API REPO
 ----------------------------------------------------------------------------------------
-    cd services\api
+    cd "D:\project\AI Modules\Dubai AI Agent competition\daftar-api"
     copy .env.example .env       # only if .env does not exist yet
 
-In services\api\.env set (values from the Supabase dashboard and console.groq.com):
+In .env set (values from the Supabase dashboard and console.groq.com):
 
     DATABASE_URL=postgresql://postgres.yczqqqyypyictlvdncgv:<url-encoded DB password>@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres
                  (Dashboard -> Connect -> "Session pooler")
@@ -54,17 +59,15 @@ In services\api\.env set (values from the Supabase dashboard and console.groq.co
 Switch the API to the UAT file with:  $env:DAFTAR_ENV = "uat"
 
 IMPORTANT
-  - Real keys and passwords go ONLY in services\api\.env, .env.uat or services\api\secrets\.
+  - Real keys and passwords go ONLY in the API REPO's .env, .env.uat or secrets\ folder.
     All of these are ignored by git.
   - Never put them in .env.example (committed). A pre-commit check refuses commits that try.
   - The app only ever gets the PUBLISHABLE key. Never give it a secret or service-role key.
 
 
 ----------------------------------------------------------------------------------------
-STEP 3. PYTHON VIRTUALENV (once)
+STEP 3. PYTHON VIRTUALENV (once)  -- API REPO
 ----------------------------------------------------------------------------------------
-In services\api:
-
     python -m venv .venv
     .\.venv\Scripts\Activate.ps1
     python -m pip install --upgrade pip
@@ -78,9 +81,9 @@ Check (venv active):
 
 
 ----------------------------------------------------------------------------------------
-STEP 4. RUN THE API  (terminal 1, leave open)
+STEP 4. RUN THE API  (terminal 1, leave open)  -- API REPO
 ----------------------------------------------------------------------------------------
-    cd services\api
+    cd "D:\project\AI Modules\Dubai AI Agent competition\daftar-api"
     .\.venv\Scripts\Activate.ps1
     uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 
@@ -97,9 +100,9 @@ A "self" person and the user's profile are created automatically.
 
 
 ----------------------------------------------------------------------------------------
-STEP 6. APP SETTINGS (once)
+STEP 6. APP SETTINGS (once)  -- APP REPO
 ----------------------------------------------------------------------------------------
-    cd apps\mobile
+    cd "D:\project\AI Modules\Dubai AI Agent competition\Daftar — Personal AI Agent for UAE Life Admin\apps\mobile"
     copy env\local.example.json env\local.json
     copy env\uat.example.json env\uat.json
 
@@ -110,10 +113,10 @@ Fill SUPABASE_ANON_KEY in both with the PUBLISHABLE key
 
 
 ----------------------------------------------------------------------------------------
-STEP 7. RUN THE APP  (terminal 2)
+STEP 7. RUN THE APP  (terminal 2)  -- APP REPO
 ----------------------------------------------------------------------------------------
-The folder name contains an em dash (—), which crashes Flutter's analyzer on Windows.
-Map the repo to drive X: first (once per Windows login):
+The app folder name contains an em dash (—), which crashes Flutter's analyzer on Windows.
+Map it to drive X: first (once per Windows login):
 
     subst X: "D:\project\AI Modules\Dubai AI Agent competition\Daftar — Personal AI Agent for UAE Life Admin"
     cd X:\apps\mobile
@@ -140,7 +143,7 @@ STEP 8. TRY IT
   1. Sign in with the Step 5 account.
   2. Privacy tab -> turn on "Read documents on our server".
   3. + (Add a document) -> "On Daftar's server" -> Take photo / Upload a PDF.
-     Samples (fictional, marked SAMPLE): eval\fixtures\img\*.jpg
+     Samples (fictional, marked SAMPLE): daftar-api\eval\fixtures\img\*.jpg
   4. "Type the details instead" works without any model.
   5. Family tab: adding a family member needs the family consent on the Privacy tab.
 
@@ -151,8 +154,8 @@ now" -> wait a minute.
 ----------------------------------------------------------------------------------------
 STEP 9. CHECKS BEFORE A COMMIT
 ----------------------------------------------------------------------------------------
-API (services\api, venv active):
-    ruff check . ..\..\eval
+API (API REPO, venv active):
+    ruff check .
     ruff format --check .
     pytest -q
 
@@ -166,26 +169,25 @@ App (X:\apps\mobile):
     flutter analyze
     flutter test
 
-Reader accuracy on the 40 sample cases (uses Groq, about 25 minutes):
-    python ..\..\eval\run_eval.py --agent reader --cases ..\..\eval\cases `
-        --baseline ..\..\eval\baseline.json --pause 30
+Reader accuracy on the 40 sample cases (API REPO; uses Groq, about 25 minutes):
+    python eval\run_eval.py --agent reader --cases eval\cases `
+        --baseline eval\baseline.json --pause 30
 
 
 ----------------------------------------------------------------------------------------
-STEP 10. DATABASE CHANGES (migrations)
+STEP 10. DATABASE CHANGES (migrations)  -- API REPO
 ----------------------------------------------------------------------------------------
-New SQL files go in supabase\migrations\. Apply them to the hosted project
-(Git Bash, from REPO):
+New SQL files go in supabase\migrations\. Apply them to the hosted project (Git Bash):
 
-    npx supabase db push --db-url "<the DATABASE_URL from services\api\.env>"
+    npx supabase db push --db-url "<the DATABASE_URL from .env>"
 
 Then run the database tests (Step 9).
 
 
 ----------------------------------------------------------------------------------------
-STEP 11. DEPLOY THE API TO THE VPS
+STEP 11. DEPLOY THE API TO THE VPS  -- API REPO
 ----------------------------------------------------------------------------------------
-See deploy\README.md. In short (Git Bash, from REPO):
+See deploy\README.md. In short (Git Bash):
     bash deploy/deploy.sh <user>@<server-ip> <api-domain> uat
 
 
@@ -202,7 +204,7 @@ TROUBLESHOOTING
 "Sign in to continue" on every screen after signing in
     -> SUPABASE_JWT_SECRET must be empty; SUPABASE_URL must be the project the app uses.
 "You can't do that" (403) on every request
-    -> the grants migration is missing: Step 10.
+    -> a migration is missing on the database: Step 10.
 App shows "Can't reach Daftar"
     -> API not running (Step 4); on a phone, run "adb reverse tcp:8000 tcp:8000" again.
 Browser console shows a CORS error

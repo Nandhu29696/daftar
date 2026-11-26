@@ -1,5 +1,9 @@
 # Daftar: Sprint 0 plan (repo, CI, database)
 
+> **26 Nov 2026:** the backend (`services/api`, `supabase`, `eval`, `deploy`) moved to its own
+> private repository, [daftar-api](https://github.com/Nandhu29696/daftar-api), with its history.
+> This repository keeps the Flutter app and the docs. Paths below are as originally planned.
+
 Sprint 0 runs 25 Nov – 1 Dec 2026. It is done when CI is green on the first pull request and the
 survey has 30 responses. The spec is [Daftar.md](../Daftar.md). Tasks are tracked in the
 [project tracker](https://claude.ai/artifact/RjZ5n3uEY8tnAyqYao5DuY), and the IDs below (D-001…) match it.

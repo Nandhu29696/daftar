@@ -1,7 +1,8 @@
 # Daftar app (Flutter: Android, iOS, Web)
 
 Screens follow the design canvas "Daftar App Screens". The app talks to the API in
-`services/api` and signs in with Supabase.
+the **daftar-api** repository
+(https://github.com/Nandhu29696/daftar-api) and signs in with Supabase.
 
 ## Run
 

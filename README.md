@@ -11,8 +11,12 @@ renewed and in what order, and acts on it once the user approves.
 | Folder | What |
 |---|---|
 | `apps/mobile` | Flutter app (Android, iOS, Web) |
-| `services/api` | FastAPI + LangGraph agents |
-| `supabase` | Migrations, seed rules, RLS tests |
-| `eval` | Golden cases and the evaluation runner |
+| `docs` | Plans, ADRs, CI plan, research |
 
-Never commit real documents or personal data. Use the labelled samples in `eval/fixtures`.
+The backend (FastAPI API and agents, Supabase migrations, golden-case eval, VPS deploy) lives in
+the separate private repository **daftar-api**: https://github.com/Nandhu29696/daftar-api
+
+How to run both: [runapp.txt](runapp.txt).
+
+Never commit real documents or personal data. Use the labelled samples in daftar-api's
+`eval/fixtures`.
