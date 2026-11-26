@@ -126,7 +126,8 @@ class _PrivacyBodyState extends State<_PrivacyBody> {
               ),
               const SizedBox(height: 6),
               const Text(
-                'Removes all documents, plans and family members from Daftar. This can\'t be undone.',
+                'Removes your account and all documents, plans and family '
+                'members from Daftar. This can\'t be undone.',
                 style: TextStyle(color: Palette.muted, fontSize: 13),
               ),
               const SizedBox(height: 12),
