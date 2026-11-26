@@ -149,7 +149,7 @@ STEP 6. APP SETTINGS (once)  -- APP REPO
 Fill SUPABASE_ANON_KEY in both with the PUBLISHABLE key
 (Dashboard -> Project Settings -> API Keys). These two files are ignored by git.
     local.json -> API_BASE_URL http://127.0.0.1:8000   (API on this PC)
-    uat.json   -> API_BASE_URL https://<VPS api domain> (API on the VPS)
+    uat.json   -> API_BASE_URL https://api.daftar.sugas-aitech.in (API on the VPS)
 
 
 ----------------------------------------------------------------------------------------
@@ -223,8 +223,13 @@ Then run the database tests (Step 9).
 ----------------------------------------------------------------------------------------
 STEP 11. DEPLOY THE API TO THE VPS  -- API REPO
 ----------------------------------------------------------------------------------------
-See deploy\README.md. In short (Git Bash):
-    bash deploy/deploy.sh <user>@<server-ip> <api-domain> uat
+UAT API: https://api.daftar.sugas-aitech.in   (check: .../health -> {"status":"ok","env":"uat"})
+
+See deploy\README.md. In short (Git Bash), from the branch you want live:
+    bash deploy/deploy.sh <user>@<server-ip> api.daftar.sugas-aitech.in uat
+Redeploy after merging API pull requests (e.g. /devices for push reminders arrives with
+daftar-api #2). deploy.sh also copies secretsirebase-service-account.json.
+For the web build to call UAT from a browser, add its address to CORS_ORIGINS in .env.uat.
 
 
 ----------------------------------------------------------------------------------------
