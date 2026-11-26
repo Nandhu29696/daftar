@@ -228,7 +228,7 @@ UAT API: https://api.daftar.sugas-aitech.in   (check: .../health -> {"status":"o
 See deploy\README.md. In short (Git Bash), from the branch you want live:
     bash deploy/deploy.sh <user>@<server-ip> api.daftar.sugas-aitech.in uat
 Redeploy after merging API pull requests (e.g. /devices for push reminders arrives with
-daftar-api #2). deploy.sh also copies secretsirebase-service-account.json.
+daftar-api #2). deploy.sh also copies secrets\firebase-service-account.json.
 For the web build to call UAT from a browser, add its address to CORS_ORIGINS in .env.uat.
 
 
