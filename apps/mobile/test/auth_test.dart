@@ -81,7 +81,7 @@ void main() {
     await tester.enterText(field('Type the password again'), 'long enough 1');
     await tester.tap(find.byKey(const Key('register')));
     await tester.pumpAndSettle();
-    expect(find.text('Hello, Aisha'), findsOneWidget);
+    expect(find.text('Good morning, Aisha'), findsOneWidget);
   });
 
   testWidgets('forgot password: link sent, opening it asks for a new one', (
@@ -106,7 +106,7 @@ void main() {
     await tester.tap(find.byKey(const Key('save-new-password')));
     await tester.pumpAndSettle();
     expect(auth.password, 'a new password');
-    expect(find.text('Hello, Aisha'), findsOneWidget);
+    expect(find.text('Good morning, Aisha'), findsOneWidget);
   });
 
   testWidgets('change password from Privacy checks the current one', (

@@ -1,5 +1,5 @@
 name: daftar
-description: "A new Flutter project."
+description: "Daftar: your UAE residence documents, what to renew, and in what order."
 publish_to: 'none'
 version: 0.1.0+1
 
@@ -29,3 +29,18 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/brand/mark.svg
+  # IBM Plex Sans Arabic (SIL Open Font License, assets/fonts/OFL.txt): Arabic and Latin.
+  fonts:
+    - family: IBM Plex Sans Arabic
+      fonts:
+        - asset: assets/fonts/IBMPlexSansArabic-Regular.ttf
+        - asset: assets/fonts/IBMPlexSansArabic-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/IBMPlexSansArabic-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/IBMPlexSansArabic-Bold.ttf
+          weight: 700
+
+# App icon and launch screen: python tool/make_brand.py (writes the platform files).

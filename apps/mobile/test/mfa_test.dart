@@ -57,7 +57,7 @@ void main() {
 
     await tester.enterText(field('6-digit code'), '123456');
     await tester.pumpAndSettle();
-    expect(find.text('Hello, Aisha'), findsOneWidget);
+    expect(find.text('Good morning, Aisha'), findsOneWidget);
   });
 
   testWidgets('Privacy links to two-step sign-in', (tester) async {

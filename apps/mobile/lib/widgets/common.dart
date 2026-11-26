@@ -99,6 +99,55 @@ const _months = [
 /// "20 Jan 2027". Day first, as on UAE documents.
 String formatDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
 
+String monthShort(DateTime d) => _months[d.month - 1];
+
+const _weekdays = [
+  'Monday',
+  'Tuesday',
+  'Wednesday',
+  'Thursday',
+  'Friday',
+  'Saturday',
+  'Sunday',
+];
+const _monthsLong = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/// "Tuesday 1 December", as on the design's Home.
+String longDate(DateTime d) =>
+    '${_weekdays[d.weekday - 1]} ${d.day} ${_monthsLong[d.month - 1]}';
+
+String greeting(DateTime now) => now.hour < 12
+    ? 'Good morning'
+    : now.hour < 17
+    ? 'Good afternoon'
+    : 'Good evening';
+
+/// "expires in 14 days", "expires today", "expired 3 days ago", or the date when far off.
+String relativeExpiry(DateTime expiry, DateTime today) {
+  final days = DateUtils.dateOnly(expiry)
+      .difference(DateUtils.dateOnly(today))
+      .inDays;
+  if (days < -1) return 'expired ${-days} days ago';
+  if (days == -1) return 'expired yesterday';
+  if (days == 0) return 'expires today';
+  if (days == 1) return 'expires tomorrow';
+  if (days <= 60) return 'expires in $days days';
+  return 'expires ${formatDate(expiry)}';
+}
+
 /// Loads data once, shows a spinner, an error with Retry, or the content.
 class LoadView<T> extends StatefulWidget {
   const LoadView({super.key, required this.load, required this.builder});
