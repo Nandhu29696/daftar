@@ -5,6 +5,7 @@ import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../data/api.dart';
 import '../../data/models.dart';
+import '../../data/push.dart';
 import '../../widgets/common.dart';
 import '../../widgets/legal_links.dart';
 
@@ -59,7 +60,7 @@ class _PrivacyBodyState extends State<_PrivacyBody> {
     padding: const EdgeInsets.fromLTRB(20, 20, 20, 96),
     children: [
       const Text(
-        'Documents are read on your phone unless you allow otherwise. '
+        'Document photos leave your phone only if you allow it below. '
         'ID numbers and names never go into our logs.',
         style: TextStyle(color: Palette.muted, fontSize: 15, height: 1.4),
       ),
@@ -111,6 +112,7 @@ class _PrivacyBodyState extends State<_PrivacyBody> {
           ),
         ),
       ),
+      const _RemindersCard(),
       const SizedBox(height: 14),
       Card(
         child: Padding(
@@ -180,10 +182,123 @@ class _PrivacyBodyState extends State<_PrivacyBody> {
         child: const Text('Change password'),
       ),
       TextButton(
-        onPressed: () => Services.of(context).auth.signOut(),
+        onPressed: () => signOutEverywhere(context),
         child: const Text('Sign out'),
       ),
       const LegalLinks(),
     ],
   );
+}
+
+/// Signing out also stops reminders to this phone, so the next account doesn't get them.
+Future<void> signOutEverywhere(BuildContext context) async {
+  final services = Services.of(context);
+  try {
+    await services.push.turnOff();
+  } on Object {
+    // Offline or already gone: the server drops dead phones when it next sends.
+  }
+  await services.auth.signOut();
+}
+
+/// Renewal reminders on this phone (D-051). Hidden where push isn't available (web).
+class _RemindersCard extends StatefulWidget {
+  const _RemindersCard();
+
+  @override
+  State<_RemindersCard> createState() => _RemindersCardState();
+}
+
+class _RemindersCardState extends State<_RemindersCard> {
+  late PushService _push;
+  bool? _on;
+  bool _busy = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _push = Services.of(context).push;
+    if (_on == null && _push.available) _load();
+  }
+
+  Future<void> _load() async {
+    bool on;
+    try {
+      on = await _push.isOn();
+    } on Object {
+      on = false;
+    }
+    if (mounted) setState(() => _on = on);
+  }
+
+  Future<void> _set(bool value) async {
+    setState(() => _busy = true);
+    try {
+      if (value) {
+        final ok = await _push.turnOn();
+        if (!ok && mounted) {
+          showMessage(
+            context,
+            'Notifications are blocked for Daftar. Allow them in your phone settings.',
+          );
+        }
+        if (mounted) setState(() => _on = ok);
+      } else {
+        await _push.turnOff();
+        if (mounted) setState(() => _on = false);
+      }
+    } on ApiException catch (e) {
+      if (mounted) showMessage(context, e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _test() async {
+    try {
+      await _push.sendTest();
+      if (mounted) {
+        showMessage(context, 'Sent. It should arrive in a few seconds.');
+      }
+    } on ApiException catch (e) {
+      if (mounted) showMessage(context, e.message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_push.available) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: Card(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SwitchListTile(
+                key: const Key('reminders'),
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Renewal reminders'),
+                subtitle: const Text(
+                  'A notification on this phone when a renewal is due. '
+                  'It never shows document numbers or names.',
+                ),
+                value: _on ?? false,
+                onChanged: _busy || _on == null ? null : _set,
+              ),
+              if (_on ?? false)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton(
+                    onPressed: _test,
+                    child: const Text('Send a test reminder'),
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }

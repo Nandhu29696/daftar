@@ -2,6 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../data/api.dart';
 import '../data/auth.dart';
+import '../data/push.dart';
 
 /// What every screen needs, handed down the tree. Tests pass fakes and a fixed clock.
 class Services extends InheritedWidget {
@@ -9,12 +10,14 @@ class Services extends InheritedWidget {
     super.key,
     required this.api,
     required this.auth,
+    required this.push,
     required this.now,
     required super.child,
   });
 
   final DaftarApi api;
   final AuthService auth;
+  final PushService push;
   final DateTime Function() now;
 
   static Services of(BuildContext context) =>
@@ -22,5 +25,5 @@ class Services extends InheritedWidget {
 
   @override
   bool updateShouldNotify(Services oldWidget) =>
-      api != oldWidget.api || auth != oldWidget.auth;
+      api != oldWidget.api || auth != oldWidget.auth || push != oldWidget.push;
 }
