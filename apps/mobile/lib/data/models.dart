@@ -142,6 +142,11 @@ class PlanAction {
   String? get draftBody => payload['body'] as String?;
   bool get simulated => payload['simulated'] == true;
   String? get officialChannel => payload['official_channel'] as String?;
+  Set<int> get checked => {
+    for (final i in (payload['checked'] as List?) ?? const []) i as int,
+  };
+  bool get isApproved => status == 'approved';
+  bool get isDone => status == 'done';
 
   PlanAction withStatus(String s) => PlanAction(
     id: id,
