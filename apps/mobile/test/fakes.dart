@@ -294,6 +294,30 @@ class FakeApi implements DaftarApi {
 
   final kept = <String>[];
 
+  List<ActivityEvent> activity = [
+    ActivityEvent(
+      at: DateTime(2026, 12, 1, 9, 30),
+      who: 'you',
+      kind: 'approved',
+      text: "You approved: Renew Mariam's insurance",
+    ),
+    ActivityEvent(
+      at: DateTime(2026, 12, 1, 6, 0),
+      who: 'daftar',
+      kind: 'proposed',
+      text: 'Daftar proposed 17 steps for your approval',
+    ),
+    ActivityEvent(
+      at: DateTime(2026, 11, 30, 18, 5),
+      who: 'daftar',
+      kind: 'declined',
+      text: 'Daftar declined a request outside what it does',
+    ),
+  ];
+
+  @override
+  Future<List<ActivityEvent>> listActivity() async => activity;
+
   /// Questions asked, and what the next one gets back (an AskReply or an exception).
   final asked = <String>[];
   Object askReply = const AskReply(
