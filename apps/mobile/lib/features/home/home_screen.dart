@@ -90,6 +90,14 @@ class _HomeBody extends StatelessWidget {
         ),
         const SizedBox(height: 18),
         _PlanCard(plan: data.plan),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          key: const Key('open-ask'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+          icon: const Icon(Icons.chat_bubble_outline),
+          label: const Text('Ask Daftar about your documents'),
+          onPressed: () => context.push('/ask'),
+        ),
         const SizedBox(height: 22),
         if (data.documents.isEmpty)
           const _EmptyDocuments()

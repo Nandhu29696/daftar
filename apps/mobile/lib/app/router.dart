@@ -11,6 +11,7 @@ import '../data/models.dart';
 import '../features/documents/confirm_date_screen.dart';
 import '../features/documents/documents_screen.dart';
 import '../features/family/family_screen.dart';
+import '../features/ask/ask_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/plan/plan_screen.dart';
 import '../features/privacy/privacy_screen.dart';
@@ -71,6 +72,7 @@ GoRouter buildRouter(AuthService auth) => GoRouter(
       },
     ),
     GoRoute(path: '/plan', builder: (_, _) => const PlanScreen()),
+    GoRoute(path: '/ask', builder: (_, _) => const AskScreen()),
     GoRoute(
       path: '/documents/confirm',
       builder: (_, state) {
