@@ -1,0 +1,113 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../data/auth.dart';
+import '../features/add/add_document_screen.dart';
+import '../features/auth/login_screen.dart';
+import '../features/documents/documents_screen.dart';
+import '../features/family/family_screen.dart';
+import '../features/home/home_screen.dart';
+import '../features/plan/plan_screen.dart';
+import '../features/privacy/privacy_screen.dart';
+import 'theme.dart';
+
+/// Signed-out users only see /login; signing in or out moves them automatically.
+GoRouter buildRouter(AuthService auth) => GoRouter(
+  initialLocation: '/',
+  refreshListenable: auth,
+  redirect: (context, state) {
+    final atLogin = state.matchedLocation == '/login';
+    if (!auth.isSignedIn) return atLogin ? null : '/login';
+    return atLogin ? '/' : null;
+  },
+  routes: [
+    GoRoute(path: '/login', builder: (_, _) => const LoginScreen()),
+    GoRoute(path: '/add', builder: (_, _) => const AddDocumentScreen()),
+    GoRoute(
+      path: '/add/details',
+      builder: (_, state) {
+        final extra = state.extra as ({String personId, String note})?;
+        if (extra == null) return const AddDocumentScreen();
+        return DocumentDetailsScreen(
+          personId: extra.personId,
+          note: extra.note,
+        );
+      },
+    ),
+    GoRoute(path: '/plan', builder: (_, _) => const PlanScreen()),
+    StatefulShellRoute.indexedStack(
+      builder: (context, state, shell) => _TabShell(shell: shell),
+      branches: [
+        StatefulShellBranch(
+          routes: [GoRoute(path: '/', builder: (_, _) => const HomeScreen())],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(
+              path: '/documents',
+              builder: (_, _) => const DocumentsScreen(),
+            ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/family', builder: (_, _) => const FamilyScreen()),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
+            GoRoute(path: '/privacy', builder: (_, _) => const PrivacyScreen()),
+          ],
+        ),
+      ],
+    ),
+  ],
+);
+
+class _TabShell extends StatelessWidget {
+  const _TabShell({required this.shell});
+  final StatefulNavigationShell shell;
+
+  static const _titles = ['Daftar', 'Documents', 'Family', 'Privacy and data'];
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(_titles[shell.currentIndex])),
+    body: shell,
+    floatingActionButton: FloatingActionButton(
+      tooltip: 'Add a document',
+      backgroundColor: Palette.teal,
+      foregroundColor: Colors.white,
+      shape: const CircleBorder(),
+      onPressed: () => context.push('/add'),
+      child: const Icon(Icons.add, size: 28),
+    ),
+    bottomNavigationBar: NavigationBar(
+      selectedIndex: shell.currentIndex,
+      onDestinationSelected: (i) =>
+          shell.goBranch(i, initialLocation: i == shell.currentIndex),
+      destinations: const [
+        NavigationDestination(
+          icon: Icon(Icons.home_outlined),
+          selectedIcon: Icon(Icons.home),
+          label: 'Home',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.description_outlined),
+          selectedIcon: Icon(Icons.description),
+          label: 'Documents',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.people_outline),
+          selectedIcon: Icon(Icons.people),
+          label: 'Family',
+        ),
+        NavigationDestination(
+          icon: Icon(Icons.shield_outlined),
+          selectedIcon: Icon(Icons.shield),
+          label: 'Privacy',
+        ),
+      ],
+    ),
+  );
+}

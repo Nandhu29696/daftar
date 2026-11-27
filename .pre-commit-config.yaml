@@ -17,3 +17,10 @@ repos:
       - id: trailing-whitespace
       - id: check-added-large-files
         args: [--maxkb=2048]
+  - repo: local
+    hooks:
+      - id: no-secrets-in-env-example
+        name: .env.example holds no secret values (put them in .env)
+        entry: '(?i)^\w*(key|secret|password|token)\w*=\S+'
+        language: pygrep
+        files: \.env\.example$

@@ -1,0 +1,235 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import '../../app/services.dart';
+import '../../app/theme.dart';
+import '../../data/models.dart';
+import '../../widgets/common.dart';
+
+class HomeData {
+  const HomeData(this.plan, this.documents, this.people);
+  final Plan? plan;
+  final List<Document> documents;
+  final List<Person> people;
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final services = Services.of(context);
+    return LoadView<HomeData>(
+      load: () async {
+        final results = await Future.wait([
+          services.api.getPlan(),
+          services.api.listDocuments(),
+          services.api.listPeople(),
+        ]);
+        return HomeData(
+          results[0] as Plan?,
+          results[1] as List<Document>,
+          results[2] as List<Person>,
+        );
+      },
+      builder: (context, data, reload) => RefreshIndicator(
+        onRefresh: reload,
+        child: _HomeBody(data: data, today: services.now()),
+      ),
+    );
+  }
+}
+
+class _HomeBody extends StatelessWidget {
+  const _HomeBody({required this.data, required this.today});
+
+  final HomeData data;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final names = {for (final p in data.people) p.id: p};
+    final self = data.people.where((p) => p.isSelf).firstOrNull;
+    final sorted = [...data.documents]
+      ..sort(
+        (a, b) => (a.expiryDate ?? DateTime(9999)).compareTo(
+          b.expiryDate ?? DateTime(9999),
+        ),
+      );
+    final comingUp = [
+      for (final d in sorted)
+        if ({
+          Urgency.overdue,
+          Urgency.now,
+          Urgency.soon,
+          Urgency.check,
+        }.contains(urgencyOf(d, today)))
+          d,
+    ];
+    final fine = [
+      for (final d in sorted)
+        if (!comingUp.contains(d)) d,
+    ];
+
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      children: [
+        Text(
+          self == null ? 'Hello' : 'Hello, ${self.name.split(' ').first}',
+          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w600),
+        ),
+        Text(
+          formatDate(today),
+          style: const TextStyle(fontSize: 15, color: Palette.muted),
+        ),
+        const SizedBox(height: 18),
+        _PlanCard(plan: data.plan),
+        const SizedBox(height: 22),
+        if (data.documents.isEmpty)
+          const _EmptyDocuments()
+        else ...[
+          if (comingUp.isNotEmpty) ...[
+            const _SectionTitle('Coming up'),
+            for (final d in comingUp)
+              _DocumentRow(doc: d, person: names[d.personId], today: today),
+          ],
+          if (fine.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            const _SectionTitle('All good'),
+            for (final d in fine)
+              _DocumentRow(doc: d, person: names[d.personId], today: today),
+          ],
+        ],
+      ],
+    );
+  }
+}
+
+class _PlanCard extends StatelessWidget {
+  const _PlanCard({required this.plan});
+  final Plan? plan;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = plan;
+    final title = p == null
+        ? 'No plan yet'
+        : p.pending == 0
+        ? 'Your plan · all decided'
+        : 'Your plan · ${p.pending} ${p.pending == 1 ? 'action' : 'actions'} to approve';
+    final body =
+        p?.summary ??
+        'Add your documents and Daftar will work out what to renew, and in what order.';
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Palette.teal,
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title.toUpperCase(),
+            style: const TextStyle(
+              color: Color(0xFFCFE6E0),
+              fontSize: 13,
+              fontWeight: FontWeight.w600,
+              letterSpacing: 0.8,
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            body,
+            style: const TextStyle(
+              color: Colors.white,
+              fontSize: 19,
+              height: 1.35,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 14),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.white,
+              foregroundColor: Palette.teal,
+              minimumSize: const Size(0, 44),
+            ),
+            onPressed: () =>
+                p == null ? context.push('/add') : context.push('/plan'),
+            child: Text(p == null ? 'Add a document' : 'Review plan'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SectionTitle extends StatelessWidget {
+  const _SectionTitle(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 10),
+    child: Text(
+      text,
+      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+    ),
+  );
+}
+
+class _DocumentRow extends StatelessWidget {
+  const _DocumentRow({
+    required this.doc,
+    required this.person,
+    required this.today,
+  });
+
+  final Document doc;
+  final Person? person;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final who = person == null
+        ? ''
+        : (person!.isSelf ? 'You' : '${person!.name} (${person!.relation})');
+    final expiry = doc.expiryDate;
+    final detail = expiry == null
+        ? 'Expiry date needed'
+        : 'Expires ${formatDate(expiry)}';
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 10),
+      child: Card(
+        child: ListTile(
+          minVerticalPadding: 12,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16),
+          title: Text(
+            doc.type.label,
+            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+          ),
+          subtitle: Text(who.isEmpty ? detail : '$who · $detail'),
+          trailing: StatusPill.forUrgency(urgencyOf(doc, today)),
+          onTap: () => context.go('/documents'),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyDocuments extends StatelessWidget {
+  const _EmptyDocuments();
+
+  @override
+  Widget build(BuildContext context) => const Card(
+    child: Padding(
+      padding: EdgeInsets.all(18),
+      child: Text(
+        'No documents yet. Tap + to photograph your Emirates ID, visa, tenancy contract '
+        'or insurance card.',
+        style: TextStyle(fontSize: 15, color: Palette.muted, height: 1.4),
+      ),
+    ),
+  );
+}

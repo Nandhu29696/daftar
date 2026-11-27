@@ -1,0 +1,167 @@
+import 'package:flutter/material.dart';
+
+import '../app/theme.dart';
+import '../data/api.dart';
+import '../data/models.dart';
+
+enum Urgency { overdue, now, soon, check, later, ok }
+
+/// How urgent a document is, from its expiry date. Matches the design's pills.
+Urgency urgencyOf(Document d, DateTime today) {
+  if (d.needsConfirmation) return Urgency.check;
+  final expiry = d.expiryDate;
+  if (expiry == null) return Urgency.check;
+  final days = DateUtils.dateOnly(expiry)
+      .difference(DateUtils.dateOnly(today))
+      .inDays;
+  if (days < 0) return Urgency.overdue;
+  if (days <= 30) return Urgency.now;
+  if (days <= 60) return Urgency.soon;
+  if (days <= 180) return Urgency.later;
+  return Urgency.ok;
+}
+
+class StatusPill extends StatelessWidget {
+  const StatusPill(this.label, {super.key, required this.fg, required this.bg});
+
+  factory StatusPill.forUrgency(Urgency u, {Key? key}) => switch (u) {
+    Urgency.overdue => StatusPill(
+      'Expired',
+      key: key,
+      fg: Palette.red,
+      bg: Palette.redSoft,
+    ),
+    Urgency.now => StatusPill(
+      'Renew now',
+      key: key,
+      fg: Palette.red,
+      bg: Palette.redSoft,
+    ),
+    Urgency.soon => StatusPill(
+      'Due soon',
+      key: key,
+      fg: Palette.amber,
+      bg: Palette.amberSoft,
+    ),
+    Urgency.check => StatusPill(
+      'Check date',
+      key: key,
+      fg: Palette.amber,
+      bg: Palette.amberSoft,
+    ),
+    Urgency.later => StatusPill(
+      'Coming up',
+      key: key,
+      fg: Palette.grey,
+      bg: Palette.greySoft,
+    ),
+    Urgency.ok => StatusPill(
+      'All good',
+      key: key,
+      fg: Palette.green,
+      bg: Palette.greenSoft,
+    ),
+  };
+
+  final String label;
+  final Color fg;
+  final Color bg;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+    decoration: BoxDecoration(
+      color: bg,
+      borderRadius: BorderRadius.circular(999),
+    ),
+    child: Text(
+      label,
+      style: TextStyle(color: fg, fontSize: 13, fontWeight: FontWeight.w600),
+    ),
+  );
+}
+
+const _months = [
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
+];
+
+/// "20 Jan 2027". Day first, as on UAE documents.
+String formatDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+
+/// Loads data once, shows a spinner, an error with Retry, or the content.
+class LoadView<T> extends StatefulWidget {
+  const LoadView({super.key, required this.load, required this.builder});
+
+  final Future<T> Function() load;
+  final Widget Function(
+    BuildContext context,
+    T data,
+    Future<void> Function() reload,
+  )
+  builder;
+
+  @override
+  State<LoadView<T>> createState() => _LoadViewState<T>();
+}
+
+class _LoadViewState<T> extends State<LoadView<T>> {
+  late Future<T> _future = widget.load();
+
+  Future<void> _reload() async {
+    final next = widget.load();
+    setState(() => _future = next);
+    try {
+      await next;
+    } on Object {
+      // Shown by the FutureBuilder with a Try again button.
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<T>(
+    future: _future,
+    builder: (context, snap) {
+      if (snap.connectionState != ConnectionState.done) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      if (snap.hasError) {
+        final error = snap.error;
+        final message = error is ApiException
+            ? error.message
+            : 'Something went wrong.';
+        return Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(message, textAlign: TextAlign.center),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: _reload,
+                  child: const Text('Try again'),
+                ),
+              ],
+            ),
+          ),
+        );
+      }
+      return widget.builder(context, snap.data as T, _reload);
+    },
+  );
+}
+
+void showMessage(BuildContext context, String message) =>
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(message)));
