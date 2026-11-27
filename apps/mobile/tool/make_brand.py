@@ -1,7 +1,7 @@
 """Draws Daftar's brand mark and writes every image the app icon and splash need (D-048).
 
 The mark: a white ledger page ("daftar" means notebook) with two lines of writing and a gold
-check badge, on the app's teal. One geometry, in a 108-unit box (Android's adaptive-icon grid),
+check badge, on the app's navy. One geometry, in a 108-unit box (Android's adaptive-icon grid),
 is drawn both as SVG (used inside the app) and as PNG (icons, splash).
 
     python tool/make_brand.py        # needs Pillow (e.g. the API's .venv)
@@ -18,9 +18,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-TEAL = "#0B6157"
+NAVY = "#14284B"
 PAGE = "#FFFFFF"
-LINE = "#B9D9D1"
+LINE = "#C9D2E3"
 GOLD = "#F2B544"
 
 APP = Path(__file__).resolve().parent.parent
@@ -32,7 +32,7 @@ DENSITIES = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
 PAGE_BOX = (30, 26, 64, 72, 5)
 LINES = [(36, 35, 58, 38.5), (36, 43, 54, 46.5), (36, 51, 49, 54.5)]
 BADGE = (62, 68, 12.5)  # cx, cy, r; the page + badge group is centred on 54,54
-BADGE_RING = 3  # teal gap between page and badge
+BADGE_RING = 3  # navy gap between page and badge
 CHECK = [(56.2, 68.2), (60.4, 72.2), (67.6, 64.4)]
 CHECK_WIDTH = 3.4
 
@@ -42,25 +42,25 @@ def svg(tile: bool) -> str:
     cx, cy, br = BADGE
     parts = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">']
     if tile:
-        parts.append(f'<rect width="108" height="108" rx="24" fill="{TEAL}"/>')
+        parts.append(f'<rect width="108" height="108" rx="24" fill="{NAVY}"/>')
     parts.append(f'<rect x="{x0}" y="{y0}" width="{x1 - x0}" height="{y1 - y0}" rx="{r}" fill="{PAGE}"/>')
     for lx0, ly0, lx1, ly1 in LINES:
         h = ly1 - ly0
         parts.append(
             f'<rect x="{lx0}" y="{ly0}" width="{lx1 - lx0}" height="{h}" rx="{h / 2}" fill="{LINE}"/>'
         )
-    parts.append(f'<circle cx="{cx}" cy="{cy}" r="{br + BADGE_RING}" fill="{TEAL}"/>')
+    parts.append(f'<circle cx="{cx}" cy="{cy}" r="{br + BADGE_RING}" fill="{NAVY}"/>')
     parts.append(f'<circle cx="{cx}" cy="{cy}" r="{br}" fill="{GOLD}"/>')
     pts = " ".join(f"{x},{y}" for x, y in CHECK)
     parts.append(
-        f'<polyline points="{pts}" fill="none" stroke="{TEAL}" stroke-width="{CHECK_WIDTH}" '
+        f'<polyline points="{pts}" fill="none" stroke="{NAVY}" stroke-width="{CHECK_WIDTH}" '
         'stroke-linecap="round" stroke-linejoin="round"/>'
     )
     parts.append("</svg>")
     return "\n".join(parts) + "\n"
 
 
-def png(size: int, *, background: str | None, scale: float = 1.0, ring_color: str = TEAL) -> Image.Image:
+def png(size: int, *, background: str | None, scale: float = 1.0, ring_color: str = NAVY) -> Image.Image:
     """`scale` shrinks or grows the mark around the centre (1.0 = the adaptive-icon layout)."""
     ss = 4  # supersample, then downscale for smooth edges
     big = size * ss
@@ -86,30 +86,30 @@ def png(size: int, *, background: str | None, scale: float = 1.0, ring_color: st
     draw.ellipse([ccx - rr, ccy - rr, ccx + rr, ccy + rr], fill=GOLD)
     pts = [p(x, y) for x, y in CHECK]
     w = round(d(CHECK_WIDTH))
-    draw.line(pts, fill=TEAL, width=w, joint="curve")
+    draw.line(pts, fill=NAVY, width=w, joint="curve")
     for x, y in (pts[0], pts[-1]):  # round caps
-        draw.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=TEAL)
+        draw.ellipse([x - w / 2, y - w / 2, x + w / 2, y + w / 2], fill=NAVY)
     return img.resize((size, size), Image.LANCZOS)
 
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "mark.svg").write_text(svg(tile=True), encoding="utf-8")
-    # Full square icon (iOS, web, legacy Android): teal to the edges, mark a little larger.
-    png(1024, background=TEAL, scale=1.35).convert("RGB").save(OUT / "icon.png")
-    # Adaptive-icon foreground: transparent, mark inside the safe zone; background is TEAL.
+    # Full square icon (iOS, web, legacy Android): navy to the edges, mark a little larger.
+    png(1024, background=NAVY, scale=1.35).convert("RGB").save(OUT / "icon.png")
+    # Adaptive-icon foreground: transparent, mark inside the safe zone; background is NAVY.
     png(1024, background=None).save(OUT / "icon_foreground.png")
     # Monochrome layer for Android 13 themed icons: the same shapes, one colour.
-    # Teal parts (the check) become holes so the check still shows.
+    # Navy parts (the check) become holes so the check still shows.
     mono = png(1024, background=None, ring_color=(0, 0, 0, 0))
     px = mono.load()
     for y in range(mono.height):
         for x in range(mono.width):
             r, g, b, a = px[x, y]
-            light = min(1.0, (r + g + b) / (3 * 200))  # teal -> ~0, white/gold -> 1
+            light = min(1.0, (r + g + b) / (3 * 200))  # navy -> ~0, white/gold -> 1
             px[x, y] = (255, 255, 255, round(a * light))
     mono.save(OUT / "icon_monochrome.png")
-    # Splash: mark on transparent, shown centred on TEAL. Android 12 wants 1152 px with the
+    # Splash: mark on transparent, shown centred on NAVY. Android 12 wants 1152 px with the
     # content inside the middle 768 px circle.
     png(1152, background=None, scale=1.05).save(OUT / "splash.png")
     install()
@@ -145,7 +145,7 @@ def install() -> None:
         RES / "mipmap-anydpi-v26" / "ic_launcher.xml",
         """<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/daftar_teal"/>
+    <background android:drawable="@color/daftar_primary"/>
     <foreground android:drawable="@mipmap/ic_launcher_foreground"/>
     <monochrome android:drawable="@mipmap/ic_launcher_monochrome"/>
 </adaptive-icon>
@@ -155,14 +155,14 @@ def install() -> None:
         RES / "values" / "colors.xml",
         f"""<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="daftar_teal">{TEAL}</color>
+    <color name="daftar_primary">{NAVY}</color>
 </resources>
 """,
     )
     launch = """<?xml version="1.0" encoding="utf-8"?>
-<!-- Launch screen (written by tool/make_brand.py): teal with the Daftar mark. -->
+<!-- Launch screen (written by tool/make_brand.py): navy with the Daftar mark. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/daftar_teal" />
+    <item android:drawable="@color/daftar_primary" />
     <item>
         <bitmap android:gravity="center" android:src="@drawable/splash" />
     </item>
@@ -178,7 +178,7 @@ def install() -> None:
 <!-- Android 12+ launch screen (written by tool/make_brand.py). -->
 <resources>
     <style name="LaunchTheme" parent="@android:style/{parent}.NoTitleBar">
-        <item name="android:windowSplashScreenBackground">@color/daftar_teal</item>
+        <item name="android:windowSplashScreenBackground">@color/daftar_primary</item>
         <item name="android:windowSplashScreenAnimatedIcon">@drawable/splash</item>
         <item name="android:windowBackground">@drawable/launch_background</item>
     </style>
@@ -211,7 +211,7 @@ def install() -> None:
     _save(icon, web / "favicon.png", 32)
     for size in (192, 512):
         _save(icon, web / "icons" / f"Icon-{size}.png", size)
-        _save(png(size, background=TEAL), web / "icons" / f"Icon-maskable-{size}.png")
+        _save(png(size, background=NAVY), web / "icons" / f"Icon-maskable-{size}.png")
 
 
 if __name__ == "__main__":

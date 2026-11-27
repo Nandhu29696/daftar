@@ -29,8 +29,10 @@ class FamilyScreen extends StatelessWidget {
             child: ListTile(
               minVerticalPadding: 12,
               leading: CircleAvatar(
-                backgroundColor: p.isSelf ? Palette.tealSoft : Palette.greySoft,
-                foregroundColor: p.isSelf ? Palette.teal : Palette.grey,
+                backgroundColor: p.isSelf
+                    ? Palette.primarySoft
+                    : Palette.greySoft,
+                foregroundColor: p.isSelf ? Palette.primary : Palette.grey,
                 child: Text(p.name.isEmpty ? '?' : p.name[0].toUpperCase()),
               ),
               title: Text(

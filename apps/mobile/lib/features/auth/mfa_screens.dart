@@ -258,7 +258,7 @@ class _MfaSettingsScreenState extends State<MfaSettingsScreen> {
   Widget _on() => _page([
     const ListTile(
       contentPadding: EdgeInsets.zero,
-      leading: Icon(Icons.verified_user, color: Palette.teal),
+      leading: Icon(Icons.verified_user, color: Palette.primary),
       title: Text('Two-step sign-in is on'),
       subtitle: Text('We ask for a code from your authenticator app.'),
     ),

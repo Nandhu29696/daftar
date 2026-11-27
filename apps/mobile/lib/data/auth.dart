@@ -207,13 +207,33 @@ class SupabaseAuthService extends ChangeNotifier implements AuthService {
       );
     } on GoogleSignInException catch (e) {
       if (e.code == GoogleSignInExceptionCode.canceled) return;
-      throw SignInException(
-        e.description ??
-            'Google sign-in did not work. Try again or use your email.',
-      );
+      throw SignInException(_googleMessage(e));
     } on AuthException catch (e) {
-      throw SignInException(_messageFor(e));
+      throw SignInException(_googleAuthMessage(e));
     }
+  }
+
+  /// Says which side is not set up, so a tester can fix the right thing (D-047).
+  static String _googleMessage(GoogleSignInException e) => switch (e.code) {
+    GoogleSignInExceptionCode.clientConfigurationError ||
+    GoogleSignInExceptionCode.providerConfigurationError =>
+      "Google sign-in isn't set up for this version of the app yet "
+          '(Android client and SHA-1 in Google Cloud). Use your email for now.',
+    GoogleSignInExceptionCode.interrupted =>
+      'Google sign-in was interrupted. Try again.',
+    _ => 'Google sign-in did not work. Try again or use your email.',
+  };
+
+  static String _googleAuthMessage(AuthException e) {
+    final m = e.message.toLowerCase();
+    if (m.contains('provider is not enabled') ||
+        m.contains('unsupported provider')) {
+      return "Google sign-in isn't switched on for Daftar yet. Use your email for now.";
+    }
+    if (m.contains('audience') || m.contains('nonce')) {
+      return "Google sign-in isn't set up correctly yet (client ID). Use your email for now.";
+    }
+    return _messageFor(e);
   }
 
   static String _randomNonce() {

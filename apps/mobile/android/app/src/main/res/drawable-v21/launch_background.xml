@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launch screen (written by tool/make_brand.py): teal with the Daftar mark. -->
+<!-- Launch screen (written by tool/make_brand.py): navy with the Daftar mark. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/daftar_teal" />
+    <item android:drawable="@color/daftar_primary" />
     <item>
         <bitmap android:gravity="center" android:src="@drawable/splash" />
     </item>

@@ -2,23 +2,31 @@ import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 
-/// Colours from the design canvas (Daftar App Screens).
+/// Navy and desert gold (chosen 27 Nov). Every text pair below is at least 4.5:1 contrast.
 abstract final class Palette {
-  static const teal = Color(0xFF0B6157);
-  static const tealSoft = Color(0xFFE3F0EC);
-  static const ground = Color(0xFFF4F6F5);
+  static const primary = Color(
+    0xFF14284B,
+  ); // deep navy: header card, buttons, selection
+  static const primarySoft = Color(0xFFE6EAF2);
+  static const gold = Color(
+    0xFFC8A24A,
+  ); // desert gold: highlights, the icon's badge
+  static const goldLight = Color(0xFFD9B65E); // labels on navy
+  static const goldSoft = Color(0xFFF6EDD6);
+  static const goldText = Color(0xFF8C6A1C); // gold that reads on white
+  static const ground = Color(0xFFF6F2EA); // warm sand
   static const surface = Color(0xFFFFFFFF);
-  static const ink = Color(0xFF14201E);
-  static const muted = Color(0xFF56635F);
-  static const line = Color(0xFFDCE3E0);
-  static const red = Color(0xFFA1271D);
-  static const redSoft = Color(0xFFFBE4E1);
-  static const amber = Color(0xFF7A4A00);
+  static const ink = Color(0xFF1A1F2B);
+  static const muted = Color(0xFF5E6472);
+  static const line = Color(0xFFE3DCCD);
+  static const red = Color(0xFFB4232C);
+  static const redSoft = Color(0xFFFBE4E3);
+  static const amber = Color(0xFF8A5300);
   static const amberSoft = Color(0xFFFBEFD9);
-  static const green = Color(0xFF1E6B3A);
-  static const greenSoft = Color(0xFFE2F2E6);
-  static const grey = Color(0xFF3E4A47);
-  static const greySoft = Color(0xFFE8ECEA);
+  static const green = Color(0xFF1E7A46);
+  static const greenSoft = Color(0xFFE3F3E8);
+  static const grey = Color(0xFF3F4654);
+  static const greySoft = Color(0xFFECE8DF);
 }
 
 /// Bundled in assets/fonts. Theme text styles name it explicitly: a style without a family
@@ -27,8 +35,10 @@ const plexFont = 'IBM Plex Sans Arabic';
 
 ThemeData daftarTheme() {
   final scheme = ColorScheme.fromSeed(
-    seedColor: Palette.teal,
-    primary: Palette.teal,
+    seedColor: Palette.primary,
+    primary: Palette.primary,
+    secondary: Palette.gold,
+    onSecondary: Palette.primary,
     surface: Palette.surface,
     error: Palette.red,
   );
@@ -47,7 +57,7 @@ ThemeData daftarTheme() {
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Palette.surface,
       surfaceTintColor: Colors.transparent,
-      indicatorColor: Palette.tealSoft,
+      indicatorColor: Palette.goldSoft,
       height: 68,
       elevation: 0,
       labelTextStyle: WidgetStateProperty.resolveWith(
@@ -58,23 +68,23 @@ ThemeData daftarTheme() {
               ? FontWeight.w600
               : FontWeight.w400,
           color: states.contains(WidgetState.selected)
-              ? Palette.teal
+              ? Palette.primary
               : Palette.muted,
         ),
       ),
       iconTheme: WidgetStateProperty.resolveWith(
         (states) => IconThemeData(
           color: states.contains(WidgetState.selected)
-              ? Palette.teal
+              ? Palette.primary
               : Palette.muted,
         ),
       ),
     ),
     floatingActionButtonTheme: const FloatingActionButtonThemeData(
-      backgroundColor: Palette.teal,
-      foregroundColor: Colors.white,
+      backgroundColor: Palette.gold,
+      foregroundColor: Palette.primary,
       shape: CircleBorder(),
-      elevation: 2,
+      elevation: 3,
     ),
     snackBarTheme: SnackBarThemeData(
       behavior: SnackBarBehavior.floating,
@@ -84,7 +94,7 @@ ThemeData daftarTheme() {
     dividerTheme: const DividerThemeData(color: Palette.line, space: 1),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: Palette.teal,
+        foregroundColor: Palette.primary,
         textStyle: const TextStyle(
           fontFamily: plexFont,
           fontSize: 15,
@@ -130,9 +140,11 @@ ThemeData daftarTheme() {
     ),
     cardTheme: CardThemeData(
       color: Palette.surface,
-      elevation: 0,
+      elevation: 1.5,
+      shadowColor: const Color(0x2214284B),
+      surfaceTintColor: Colors.transparent,
       margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
@@ -144,7 +156,7 @@ ThemeData daftarTheme() {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(12),
-        borderSide: const BorderSide(color: Palette.teal, width: 2),
+        borderSide: const BorderSide(color: Palette.primary, width: 2),
       ),
     ),
   );
@@ -198,7 +210,7 @@ class BrandTitle extends StatelessWidget {
         style: TextStyle(
           fontSize: large ? 26 : 18,
           fontWeight: FontWeight.w600,
-          color: Palette.teal,
+          color: Palette.primary,
         ),
       ),
     ],
