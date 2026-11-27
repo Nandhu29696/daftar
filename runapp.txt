@@ -1,17 +1,17 @@
-DAFTAR: HOW TO SET UP AND RUN THE APP ON WINDOWS (LOCAL)
-==========================================================
+DAFTAR: HOW TO SET UP AND RUN THE APP (WINDOWS)
+===============================================
 
-Everything below runs on your own computer: a local Supabase (database + sign-in in Docker),
-the API (FastAPI in a Python virtualenv) and the app (Flutter, in the browser).
+Database and sign-in run on the hosted Supabase project (no local Supabase, no Docker needed):
+    https://supabase.com/dashboard/project/yczqqqyypyictlvdncgv
+The API runs on this PC (or the VPS), the app in Chrome or on an Android phone.
+
 Commands are for Windows PowerShell. REPO means the project folder:
-
     D:\project\AI Modules\Dubai AI Agent competition\Daftar — Personal AI Agent for UAE Life Admin
 
-Addresses once it is running:
+Addresses once running on this PC:
     App ............ http://127.0.0.1:5173
     API ............ http://127.0.0.1:8000        (API docs: http://127.0.0.1:8000/docs)
-    Supabase Studio  http://127.0.0.1:54323       (tables, users)
-    Local email .... http://127.0.0.1:54324       (sign-up / reset emails land here)
+    Tables, users .. Supabase dashboard -> Table Editor / Authentication
 
 
 ----------------------------------------------------------------------------------------
@@ -19,10 +19,9 @@ STEP 0. INSTALL THE TOOLS (once)
 ----------------------------------------------------------------------------------------
   - Git
   - Python 3.12            python --version
-  - Docker Desktop         must be running before Step 2
-  - Node.js 20+            npx --version            (runs the Supabase CLI)
+  - Node.js 20+            npx --version            (Supabase CLI, only to push migrations)
   - Flutter 3.47+          flutter --version        (installed in D:\dev\flutter)
-  - Google Chrome
+  - Google Chrome; for a phone: Android SDK platform-tools (adb)
 
 
 ----------------------------------------------------------------------------------------
@@ -31,59 +30,38 @@ STEP 1. GET THE CODE (once)
     git clone https://github.com/Nandhu29696/daftar.git
     cd daftar
 
-(Or use the existing REPO folder.)
-
 
 ----------------------------------------------------------------------------------------
-STEP 2. START THE LOCAL SUPABASE (database + sign-in)
-----------------------------------------------------------------------------------------
-From REPO, with Docker Desktop running:
-
-    npx supabase start          # first time downloads images, takes a few minutes
-    npx supabase db reset       # creates the tables, security rules and renewal rules (seed)
-    npx supabase status         # shows the local URLs and keys
-
-Run "db reset" again whenever a new file appears in supabase\migrations.
-It deletes all local data, including local accounts (then repeat Step 6).
-
-The local keys printed by "status" are public demo keys, the same on every computer.
-Note these two:
-    API_URL           http://127.0.0.1:54321
-    PUBLISHABLE_KEY   sb_publishable_...      (the app uses this one)
-
-
-----------------------------------------------------------------------------------------
-STEP 3. CONFIGURE THE API (once)
+STEP 2. API SETTINGS (once)
 ----------------------------------------------------------------------------------------
     cd services\api
     copy .env.example .env       # only if .env does not exist yet
 
-Open services\api\.env and set:
+In services\api\.env set (values from the Supabase dashboard and console.groq.com):
 
-    DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres
-    SUPABASE_URL=http://127.0.0.1:54321
-    SUPABASE_JWT_SECRET=                         <- leave EMPTY (see note)
+    DATABASE_URL=postgresql://postgres.yczqqqyypyictlvdncgv:<url-encoded DB password>@aws-0-ap-northeast-2.pooler.supabase.com:5432/postgres
+                 (Dashboard -> Connect -> "Session pooler")
+    SUPABASE_URL=https://yczqqqyypyictlvdncgv.supabase.co
+    SUPABASE_JWT_SECRET=                         <- leave EMPTY (the project signs with ES256 keys;
+                                                    the API fetches them itself)
     MODEL_PROVIDER=groq
-    GROQ_API_KEY=gsk_...                         <- your key from console.groq.com
+    GROQ_API_KEY=gsk_...
     GROQ_MODEL=openai/gpt-oss-120b               (planner)
-    READER_MODEL=qwen/qwen3.8-27b                (reads document photos; must see images)
+    READER_MODEL=qwen/qwen3.8-27b                (reads document photos)
+    GOOGLE_APPLICATION_CREDENTIALS=./secrets/firebase-service-account.json   (push, later)
 
-Note on SUPABASE_JWT_SECRET: the local Supabase signs sign-in tokens with ES256 keys, which
-the API fetches from SUPABASE_URL automatically. Setting a secret switches the API to the
-older HS256 check, and every request then fails with "Sign in to continue".
+.env      = this PC.      .env.uat = the VPS (same Supabase project, used by deploy.sh).
+Switch the API to the UAT file with:  $env:DAFTAR_ENV = "uat"
 
 IMPORTANT
-  - Real keys and passwords go ONLY in services\api\.env (git ignores it).
-  - Never put them in .env.example: that file is committed and public to anyone with the
-    repo. A pre-commit check refuses commits that try.
-  - Never give the service-role / secret key to the app.
-
-The hosted project (SUPABASE_URL=https://<project>.supabase.co) does not have Daftar's tables
-yet. Use the local values above until Step 11 is done.
+  - Real keys and passwords go ONLY in services\api\.env, .env.uat or services\api\secrets\.
+    All of these are ignored by git.
+  - Never put them in .env.example (committed). A pre-commit check refuses commits that try.
+  - The app only ever gets the PUBLISHABLE key. Never give it a secret or service-role key.
 
 
 ----------------------------------------------------------------------------------------
-STEP 4. CREATE THE PYTHON VIRTUALENV (once)
+STEP 3. PYTHON VIRTUALENV (once)
 ----------------------------------------------------------------------------------------
 In services\api:
 
@@ -92,80 +70,82 @@ In services\api:
     python -m pip install --upgrade pip
     pip install -e . --group dev
 
-If PowerShell refuses to run Activate.ps1:
-    Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+If PowerShell refuses Activate.ps1:  Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 
-Check it (still in services\api, venv active):
-    pytest -q                          # expect: all passed (needs Step 2 running)
-    python -m app.gateway_check        # checks the Groq key and both models answer
-
-After dependency changes in pyproject.toml, run "pip install -e . --group dev" again.
+Check (venv active):
+    pytest -q                          # unit tests; database tests are skipped (Step 9)
+    python -m app.gateway_check        # Groq key and both models answer
 
 
 ----------------------------------------------------------------------------------------
-STEP 5. RUN THE API  (terminal 1, leave it open)
+STEP 4. RUN THE API  (terminal 1, leave open)
 ----------------------------------------------------------------------------------------
     cd services\api
     .\.venv\Scripts\Activate.ps1
     uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 
-Check: open http://127.0.0.1:8000/health  ->  {"status":"ok","env":"development"}
+Check: http://127.0.0.1:8000/health  ->  {"status":"ok","env":"development"}
 
 
 ----------------------------------------------------------------------------------------
-STEP 6. CREATE A SIGN-IN ACCOUNT (once per db reset)
+STEP 5. CREATE A SIGN-IN ACCOUNT (once)
 ----------------------------------------------------------------------------------------
-The app has sign-in only (no sign-up screen yet). Create an account in Studio:
-
-    http://127.0.0.1:54323  ->  Authentication  ->  Add user  ->  Create new user
-    Email: aisha@example.test    Password: Daftar-local-1    tick "Auto Confirm User"
-
-(Already created on this computer: aisha@example.test / Daftar-local-1)
-A "self" person is added for every new account automatically.
+Until the Register screen is built (D-043), add accounts in the dashboard:
+    Authentication -> Users -> Add user -> Create new user
+    e.g. aisha@example.com / a strong password, tick "Auto Confirm User"
+A "self" person and the user's profile are created automatically.
 
 
 ----------------------------------------------------------------------------------------
-STEP 7. RUN THE APP  (terminal 2, leave it open)
+STEP 6. APP SETTINGS (once)
+----------------------------------------------------------------------------------------
+    cd apps\mobile
+    copy env\local.example.json env\local.json
+    copy env\uat.example.json env\uat.json
+
+Fill SUPABASE_ANON_KEY in both with the PUBLISHABLE key
+(Dashboard -> Project Settings -> API Keys). These two files are ignored by git.
+    local.json -> API_BASE_URL http://127.0.0.1:8000   (API on this PC)
+    uat.json   -> API_BASE_URL https://<VPS api domain> (API on the VPS)
+
+
+----------------------------------------------------------------------------------------
+STEP 7. RUN THE APP  (terminal 2)
 ----------------------------------------------------------------------------------------
 The folder name contains an em dash (—), which crashes Flutter's analyzer on Windows.
-Map the repo to drive X: first:
+Map the repo to drive X: first (once per Windows login):
 
     subst X: "D:\project\AI Modules\Dubai AI Agent competition\Daftar — Personal AI Agent for UAE Life Admin"
     cd X:\apps\mobile
     flutter pub get
 
-Run it in Chrome (opens a window, supports hot reload with "r"):
+In Chrome:
+    flutter run -d chrome --dart-define-from-file=env/local.json
 
-    flutter run -d chrome `
-      --dart-define=API_BASE_URL=http://127.0.0.1:8000 `
-      --dart-define=SUPABASE_URL=http://127.0.0.1:54321 `
-      --dart-define=SUPABASE_ANON_KEY=<PUBLISHABLE_KEY from Step 2>
+On an Android phone over USB (USB debugging on; "flutter devices" lists it).
+The phone reaches the API on this PC through the cable:
+    adb reverse tcp:8000 tcp:8000          # again after every reconnect
+    flutter run -d <device id> --dart-define-from-file=env/local.json
 
-Or serve it on a fixed address and open http://127.0.0.1:5173 yourself:
+Against the VPS instead (no cable needed, after the API is deployed):
+    flutter build apk --release --dart-define-from-file=env/uat.json
+    adb install -r build\app\outputs\flutter-apk\app-release.apk
 
-    flutter run -d web-server --web-hostname 127.0.0.1 --web-port 5173 `
-      --dart-define=API_BASE_URL=http://127.0.0.1:8000 `
-      --dart-define=SUPABASE_URL=http://127.0.0.1:54321 `
-      --dart-define=SUPABASE_ANON_KEY=<PUBLISHABLE_KEY from Step 2>
-
-Android emulator: use 10.0.2.2 instead of 127.0.0.1 in both URLs.
+The first Android build takes 5-10 minutes.
 
 
 ----------------------------------------------------------------------------------------
 STEP 8. TRY IT
 ----------------------------------------------------------------------------------------
-  1. Sign in with the Step 6 account.
-  2. Privacy tab -> turn on "Read documents on our server" (needed for photo reading).
+  1. Sign in with the Step 5 account.
+  2. Privacy tab -> turn on "Read documents on our server".
   3. + (Add a document) -> "On Daftar's server" -> Take photo / Upload a PDF.
-     Sample images to try: eval\fixtures\img\*.jpg (all fictional, marked SAMPLE).
-       - clear photo           -> saved, back to Home
-       - unsure date           -> Documents tab, "Check date" to confirm it
-       - glare / cut-off date  -> asks for a retake and says where the problem is
+     Samples (fictional, marked SAMPLE): eval\fixtures\img\*.jpg
   4. "Type the details instead" works without any model.
   5. Family tab: adding a family member needs the family consent on the Privacy tab.
 
-Groq's free tier allows about 2-3 document reads per minute. If reading says "isn't working
-right now", wait a minute and try again.
+Groq's free tier allows about 2-3 document reads per minute. "Reading isn't working right
+now" -> wait a minute.
 
 
 ----------------------------------------------------------------------------------------
@@ -176,60 +156,58 @@ API (services\api, venv active):
     ruff format --check .
     pytest -q
 
+Database tests (they create and delete test accounts, so they run only when asked):
+    $env:TEST_DATABASE_URL = "<the DATABASE_URL from .env>"
+    pytest -q
+    Remove-Item Env:TEST_DATABASE_URL
+
 App (X:\apps\mobile):
     dart format lib test
     flutter analyze
     flutter test
 
-Everything (Git Bash, from REPO):  bash scripts/check.sh
-
-Reader accuracy on the 40 sample cases (uses Groq, about 20 minutes):
-    cd services\api
+Reader accuracy on the 40 sample cases (uses Groq, about 25 minutes):
     python ..\..\eval\run_eval.py --agent reader --cases ..\..\eval\cases `
-        --baseline ..\..\eval\baseline.json --pause 25
+        --baseline ..\..\eval\baseline.json --pause 30
 
 
 ----------------------------------------------------------------------------------------
-STEP 10. STOP EVERYTHING
+STEP 10. DATABASE CHANGES (migrations)
+----------------------------------------------------------------------------------------
+New SQL files go in supabase\migrations\. Apply them to the hosted project
+(Git Bash, from REPO):
+
+    npx supabase db push --db-url "<the DATABASE_URL from services\api\.env>"
+
+Then run the database tests (Step 9).
+
+
+----------------------------------------------------------------------------------------
+STEP 11. DEPLOY THE API TO THE VPS
+----------------------------------------------------------------------------------------
+See deploy\README.md. In short (Git Bash, from REPO):
+    bash deploy/deploy.sh <user>@<server-ip> <api-domain> uat
+
+
+----------------------------------------------------------------------------------------
+STEP 12. STOP
 ----------------------------------------------------------------------------------------
     Ctrl+C in terminal 1 (API) and terminal 2 (app)
-    npx supabase stop           # from REPO; data is kept for next "supabase start"
     subst X: /D                 # removes the X: drive
-
-
-----------------------------------------------------------------------------------------
-STEP 11. LATER: USE THE HOSTED SUPABASE PROJECT INSTEAD OF LOCAL (not done yet)
-----------------------------------------------------------------------------------------
-This changes the live project, so do it deliberately:
-
-    npx supabase login
-    npx supabase link --project-ref <project ref from the dashboard URL>
-    npx supabase db push        # applies supabase\migrations to the hosted database
-    (then run supabase\seed.sql once in the dashboard SQL editor for the renewal rules)
-
-Then in services\api\.env:
-    SUPABASE_URL=https://<project ref>.supabase.co
-    SUPABASE_JWT_SECRET=        (empty: new projects also sign with ES256 keys)
-    DATABASE_URL=<"Session pooler" connection string from Dashboard -> Connect,
-                  with SUPABASE_DB_PASSWORD in it>
-And run the app with the hosted URL and the project's publishable key (Dashboard -> API Keys).
 
 
 ----------------------------------------------------------------------------------------
 TROUBLESHOOTING
 ----------------------------------------------------------------------------------------
 "Sign in to continue" on every screen after signing in
-    -> SUPABASE_JWT_SECRET must be empty, and SUPABASE_URL must be the same Supabase the app
-       signs in to (local 54321 with local, hosted with hosted).
+    -> SUPABASE_JWT_SECRET must be empty; SUPABASE_URL must be the project the app uses.
+"You can't do that" (403) on every request
+    -> the grants migration is missing: Step 10.
 App shows "Can't reach Daftar"
-    -> API not running (Step 5), or wrong API_BASE_URL.
+    -> API not running (Step 4); on a phone, run "adb reverse tcp:8000 tcp:8000" again.
 Browser console shows a CORS error
     -> ENV must be "development" for localhost; for a deployed site add its address to
-       CORS_ORIGINS in .env.
-Tests are skipped
-    -> the local database is not running (Step 2).
-"Could not find the table 'public.rules'"
-    -> migrations not applied: npx supabase db reset (local) or Step 11 (hosted).
+       CORS_ORIGINS in the settings file.
 Flutter analyzer crashes with FormatException
     -> run Flutter from X:\apps\mobile, not the real path (Step 7).
 Port already in use

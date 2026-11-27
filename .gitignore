@@ -33,3 +33,8 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 *.egg-info/
+
+# Firebase and other service credentials: never commit.
+services/api/secrets/
+**/google-services.json
+**/GoogleService-Info.plist
