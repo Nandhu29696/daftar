@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../app/services.dart';
 import '../app/theme.dart';
 import '../data/api.dart';
 import '../data/models.dart';
@@ -186,21 +187,40 @@ class _LoadViewState<T> extends State<LoadView<T>> {
       }
       if (snap.hasError) {
         final error = snap.error;
-        final message = error is ApiException
+        // Signed in on the phone, but the server refused the session: say so plainly and
+        // offer a way out instead of a loop of "Sign in to continue".
+        final rejected = error is ApiException && error.status == 401;
+        final message = rejected
+            ? "Daftar's server couldn't confirm your sign-in. Try again, or sign "
+                  'out and sign in again.'
+            : error is ApiException
             ? error.message
-            : 'Something went wrong.';
+            : "Can't reach Daftar. Check your connection and try again.";
         return Center(
           child: Padding(
             padding: const EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(message, textAlign: TextAlign.center),
+                Icon(
+                  rejected
+                      ? Icons.lock_clock_outlined
+                      : Icons.cloud_off_outlined,
+                  size: 40,
+                  color: Palette.muted,
+                ),
                 const SizedBox(height: 12),
+                Text(message, textAlign: TextAlign.center),
+                const SizedBox(height: 16),
                 OutlinedButton(
                   onPressed: _reload,
                   child: const Text('Try again'),
                 ),
+                if (rejected)
+                  TextButton(
+                    onPressed: () => Services.of(context).auth.signOut(),
+                    child: const Text('Sign out'),
+                  ),
               ],
             ),
           ),
