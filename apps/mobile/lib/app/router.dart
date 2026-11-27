@@ -7,6 +7,8 @@ import '../features/auth/login_screen.dart';
 import '../features/auth/mfa_screens.dart';
 import '../features/auth/password_screens.dart';
 import '../features/auth/register_screen.dart';
+import '../data/models.dart';
+import '../features/documents/confirm_date_screen.dart';
 import '../features/documents/documents_screen.dart';
 import '../features/family/family_screen.dart';
 import '../features/home/home_screen.dart';
@@ -69,6 +71,17 @@ GoRouter buildRouter(AuthService auth) => GoRouter(
       },
     ),
     GoRoute(path: '/plan', builder: (_, _) => const PlanScreen()),
+    GoRoute(
+      path: '/documents/confirm',
+      builder: (_, state) {
+        final extra = state.extra as ({Document document, String? person})?;
+        if (extra == null) return const DocumentsScreen();
+        return ConfirmDateScreen(
+          document: extra.document,
+          personName: extra.person,
+        );
+      },
+    ),
     StatefulShellRoute.indexedStack(
       builder: (context, state, shell) => _TabShell(shell: shell),
       branches: [

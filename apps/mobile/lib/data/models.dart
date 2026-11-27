@@ -67,6 +67,8 @@ class Document {
     required this.expiryDate,
     required this.issueDate,
     required this.needsConfirming,
+    this.fields = const {},
+    this.confidence = const {},
   });
 
   final String id;
@@ -76,6 +78,12 @@ class Document {
   final DateTime? expiryDate;
   final DateTime? issueDate;
   final List<String> needsConfirming;
+
+  /// What the Reader read (id_number, name_en, ...), shown on the confirm screen.
+  final Map<String, dynamic> fields;
+
+  /// 0..1 per field; a date below 0.8 must be confirmed by the user.
+  final Map<String, double> confidence;
 
   bool get needsConfirmation => status == 'needs_confirmation';
 
@@ -89,6 +97,11 @@ class Document {
     needsConfirming: [
       for (final f in (j['needs_confirming'] as List? ?? [])) f as String,
     ],
+    fields: (j['fields'] as Map<String, dynamic>?) ?? const {},
+    confidence: {
+      for (final e in ((j['confidence'] as Map?) ?? const {}).entries)
+        '${e.key}': (e.value as num).toDouble(),
+    },
   );
 }
 

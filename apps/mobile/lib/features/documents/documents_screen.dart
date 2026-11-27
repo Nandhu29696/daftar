@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/services.dart';
 import '../../app/theme.dart';
-import '../../data/api.dart';
 import '../../data/models.dart';
 import '../../widgets/common.dart';
 
@@ -58,27 +58,16 @@ class DocumentsScreen extends StatelessWidget {
     );
   }
 
-  /// Agent Card step 3: a date read below 80% is confirmed by the user, never guessed.
+  /// Agent Card step 3: a date read below 80% is confirmed by the user, never guessed (D-042).
   Future<void> _confirm(
     BuildContext context,
     Document d,
     Future<void> Function() reload,
   ) async {
-    final services = Services.of(context);
-    final picked = await showDatePicker(
-      context: context,
-      helpText: 'Expiry date as printed on the ${d.type.label}',
-      initialDate: d.expiryDate ?? services.now(),
-      firstDate: DateTime(2000),
-      lastDate: DateTime(2100),
+    await context.push(
+      '/documents/confirm',
+      extra: (document: d, person: null),
     );
-    if (picked == null || !context.mounted) return;
-    try {
-      await services.api.confirmDocument(d.id, expiryDate: picked);
-      refreshPlanQuietly(services.api);
-      await reload();
-    } on ApiException catch (e) {
-      if (context.mounted) showMessage(context, e.message);
-    }
+    await reload();
   }
 }
