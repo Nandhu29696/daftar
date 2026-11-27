@@ -39,7 +39,7 @@ abstract class DaftarApi {
     required DateTime expiryDate,
     DateTime? issueDate,
   });
-  Future<void> readOnServer(
+  Future<ReadResult> readOnServer(
     String personId,
     Uint8List bytes,
     String filename,
@@ -166,7 +166,7 @@ class HttpDaftarApi implements DaftarApi {
   );
 
   @override
-  Future<void> readOnServer(
+  Future<ReadResult> readOnServer(
     String personId,
     Uint8List bytes,
     String filename,
@@ -185,7 +185,10 @@ class HttpDaftarApi implements DaftarApi {
           contentType: MediaType.parse(mimeType),
         ),
       );
-    await _send(_client.send(request).then(http.Response.fromStream));
+    return ReadResult.fromJson(
+      await _send(_client.send(request).then(http.Response.fromStream))
+          as Map<String, dynamic>,
+    );
   }
 
   @override

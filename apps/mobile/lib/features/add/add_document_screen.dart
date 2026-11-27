@@ -61,21 +61,46 @@ class _AddDocumentScreenState extends State<AddDocumentScreen> {
     }
     setState(() => _busy = true);
     try {
-      await Services.of(context).api.readOnServer(personId, bytes, name, mime);
+      final result = await Services.of(context).api
+          .readOnServer(personId, bytes, name, mime);
+      if (mounted) _showResult(result);
     } on ApiException catch (e) {
       if (!mounted) return;
       if (e.needsConsent) {
         await _askConsent(e.message);
-      } else if (e.code == 'reader_not_ready') {
+      } else if (e.code == 'reader_unavailable') {
         _enterDates(
           personId,
-          'Server reading is coming soon. Enter the dates from the document.',
+          "Reading isn't working right now. Enter the dates from the document.",
         );
       } else {
+        // retake_needed says which part couldn't be read; the user stays here to retake.
         showMessage(context, e.message);
       }
     } finally {
       if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  void _showResult(ReadResult result) {
+    final doc = result.document;
+    final warning = result.suspiciousText
+        ? ' It had text telling Daftar what to do, which was ignored.'
+        : '';
+    if (doc.needsConfirmation) {
+      showMessage(
+        context,
+        'Please check the dates on your ${doc.type.label}.$warning',
+      );
+      context.go('/documents');
+    } else {
+      final expiry = doc.expiryDate;
+      showMessage(
+        context,
+        'Saved your ${doc.type.label}'
+        '${expiry == null ? '' : ', valid until ${formatDate(expiry)}'}.$warning',
+      );
+      context.go('/');
     }
   }
 

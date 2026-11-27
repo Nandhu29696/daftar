@@ -92,6 +92,21 @@ class Document {
   );
 }
 
+/// What server reading found (POST /documents/read).
+class ReadResult {
+  const ReadResult({required this.document, required this.suspiciousText});
+
+  final Document document;
+
+  /// The document had text aimed at an AI. Daftar ignored it.
+  final bool suspiciousText;
+
+  factory ReadResult.fromJson(Map<String, dynamic> j) => ReadResult(
+    document: Document.fromJson(j['document'] as Map<String, dynamic>),
+    suspiciousText: j['suspicious_text'] as bool? ?? false,
+  );
+}
+
 class PlanAction {
   const PlanAction({
     required this.id,
