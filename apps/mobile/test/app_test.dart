@@ -238,6 +238,26 @@ void main() {
       expect(find.text('Take photo'), findsOneWidget);
     });
   });
+
+  testWidgets('a session the server refuses offers sign out, not a loop', (
+    tester,
+  ) async {
+    final auth = FakeAuth();
+    final api = FakeApi()
+      ..failWith = const ApiException(
+        401,
+        'unauthorized',
+        'Sign in to continue.',
+      );
+    await pumpApp(tester, api: api, auth: auth);
+    expect(
+      find.textContaining("Daftar's server couldn't confirm your sign-in"),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+    expect(auth.isSignedIn, isFalse);
+  });
 }
 
 /// The camera, in tests: always returns a small JPEG named visa.jpg.

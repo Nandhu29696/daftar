@@ -338,8 +338,14 @@ class FakeApi implements DaftarApi {
     return result as ReadResult;
   }
 
+  /// When set, the Home screen's loads fail with it (e.g. a 401 from the server).
+  ApiException? failWith;
+
   @override
-  Future<Plan?> getPlan() async => plan;
+  Future<Plan?> getPlan() async {
+    if (failWith case final e?) throw e;
+    return plan;
+  }
 
   int refreshes = 0;
   final done = <String>[];
