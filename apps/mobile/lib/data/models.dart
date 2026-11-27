@@ -69,6 +69,7 @@ class Document {
     required this.needsConfirming,
     this.fields = const {},
     this.confidence = const {},
+    this.match,
   });
 
   final String id;
@@ -87,6 +88,12 @@ class Document {
 
   bool get needsConfirmation => status == 'needs_confirmation';
 
+  /// D-053: disagrees with another copy; out of the plan until the user keeps one.
+  bool get inConflict => status == 'conflict';
+
+  /// Set on the answer to a save: this repeated, renewed or disagreed with a saved one.
+  final DocumentMatch? match;
+
   factory Document.fromJson(Map<String, dynamic> j) => Document(
     id: j['id'] as String,
     personId: j['person_id'] as String,
@@ -102,7 +109,26 @@ class Document {
       for (final e in ((j['confidence'] as Map?) ?? const {}).entries)
         '${e.key}': (e.value as num).toDouble(),
     },
+    match: j['match'] == null
+        ? null
+        : DocumentMatch.fromJson(j['match'] as Map<String, dynamic>),
   );
+}
+
+/// D-053: how a saved document relates to one the user saved before.
+class DocumentMatch {
+  const DocumentMatch({required this.kind, required this.message});
+
+  /// duplicate, replaced, older or conflict.
+  final String kind;
+
+  /// What happened, in words for the user (from the server).
+  final String message;
+
+  bool get isConflict => kind == 'conflict';
+
+  factory DocumentMatch.fromJson(Map<String, dynamic> j) =>
+      DocumentMatch(kind: j['kind'] as String, message: j['message'] as String);
 }
 
 /// What server reading found (POST /documents/read).
