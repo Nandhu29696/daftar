@@ -298,12 +298,17 @@ class FakeApi implements DaftarApi {
     return documents.first;
   }
 
+  final confirmed = <({String id, DateTime expiry, DateTime? issue})>[];
+
   @override
   Future<Document> confirmDocument(
     String id, {
     required DateTime expiryDate,
     DateTime? issueDate,
-  }) async => documents.first;
+  }) async {
+    confirmed.add((id: id, expiry: expiryDate, issue: issueDate));
+    return documents.first;
+  }
 
   /// What the next server read returns, or throws.
   Object readResult = ReadResult(

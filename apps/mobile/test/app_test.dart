@@ -5,7 +5,6 @@ import 'package:daftar/data/api.dart';
 import 'package:daftar/data/models.dart';
 import 'package:daftar/data/push.dart';
 import 'package:daftar/features/home/home_screen.dart';
-import 'package:daftar/widgets/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
@@ -216,14 +215,12 @@ void main() {
           suspiciousText: true,
         );
       await takePhotoOnServer(tester, api);
+      // Straight to the confirm screen (D-042), with the injection warning.
+      expect(find.text("We're not sure about the expiry date"), findsOneWidget);
       expect(
-        find.text(
-          'Please check the dates on your Tenancy contract. It had text telling '
-          'Daftar what to do, which was ignored.',
-        ),
+        find.text('It had text telling Daftar what to do, which was ignored.'),
         findsOneWidget,
       );
-      expect(find.widgetWithText(StatusPill, 'Check date'), findsWidgets);
     });
 
     testWidgets('an unreadable photo asks for a retake and stays put', (

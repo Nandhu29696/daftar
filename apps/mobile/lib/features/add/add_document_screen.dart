@@ -89,11 +89,8 @@ class _AddDocumentScreenState extends State<AddDocumentScreen> {
         ? ' It had text telling Daftar what to do, which was ignored.'
         : '';
     if (doc.needsConfirmation) {
-      showMessage(
-        context,
-        'Please check the dates on your ${doc.type.label}.$warning',
-      );
-      context.go('/documents');
+      if (warning.isNotEmpty) showMessage(context, warning.trim());
+      context.go('/documents/confirm', extra: (document: doc, person: null));
     } else {
       final expiry = doc.expiryDate;
       showMessage(
