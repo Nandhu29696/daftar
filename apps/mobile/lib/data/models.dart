@@ -159,6 +159,7 @@ class PlanAction {
     for (final i in (payload['checked'] as List?) ?? const []) i as int,
   };
   bool get isApproved => status == 'approved';
+  bool get edited => payload['edited'] == true;
   bool get isDone => status == 'done';
 
   PlanAction withStatus(String s) => PlanAction(

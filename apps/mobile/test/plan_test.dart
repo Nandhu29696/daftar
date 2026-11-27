@@ -184,4 +184,70 @@ void main() {
       expect(find.text('Marked as sent.'), findsOneWidget);
     });
   });
+
+  group('editing before approval (D-041)', () {
+    Future<void> openPlan(WidgetTester tester, FakeApi api) async {
+      await pumpApp(tester, api: api);
+      await tester.tap(find.text('Review plan'));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tapVisible(WidgetTester tester, Finder f) async {
+      await tester.scrollUntilVisible(f, 150);
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('rename a calendar entry', (tester) async {
+      final api = FakeApi()..plan = plannerPlan();
+      await openPlan(tester, api);
+      await tapVisible(tester, find.byKey(const Key('edit-c1')));
+      expect(find.text('Edit before you approve'), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const Key('edit-title')),
+        'Visa at ICP',
+      );
+      await tester.tap(find.byKey(const Key('edit-save')));
+      await tester.pumpAndSettle();
+      expect(api.edits['c1']!['title'], 'Visa at ICP');
+      expect(find.text('Visa at ICP'), findsOneWidget);
+      expect(
+        find.text('Calendar · 16 Dec 2026 · edited by you'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('rewrite a draft message', (tester) async {
+      final api = FakeApi()..plan = plannerPlan();
+      await openPlan(tester, api);
+      await tapVisible(tester, find.byKey(const Key('edit-c3')));
+      await tester.enterText(
+        find.byKey(const Key('edit-body')),
+        'Hello HR, please start my visa renewal.',
+      );
+      await tester.tap(find.byKey(const Key('edit-save')));
+      await tester.pumpAndSettle();
+      expect(
+        api.edits['c3']!['body'],
+        'Hello HR, please start my visa renewal.',
+      );
+      expect(
+        find.textContaining('please start my visa renewal'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a checklist keeps at least one item', (tester) async {
+      final api = FakeApi()..plan = plannerPlan();
+      await openPlan(tester, api);
+      await tapVisible(tester, find.byKey(const Key('edit-c2')));
+      await tester.enterText(find.byKey(const Key('edit-items')), '   ');
+      await tester.tap(find.byKey(const Key('edit-save')));
+      await tester.pumpAndSettle();
+      expect(find.text('Keep at least one item.'), findsOneWidget);
+      expect(api.edits, isEmpty);
+    });
+  });
 }

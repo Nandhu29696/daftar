@@ -343,6 +343,42 @@ class FakeApi implements DaftarApi {
 
   int refreshes = 0;
   final done = <String>[];
+  final edits = <String, Map<String, Object?>>{};
+
+  @override
+  Future<PlanAction> editAction(
+    String actionId, {
+    String? title,
+    DateTime? date,
+    String? subject,
+    String? body,
+    List<String>? items,
+  }) async {
+    edits[actionId] = {
+      'title': title,
+      'date': date,
+      'subject': subject,
+      'body': body,
+      'items': items,
+    };
+    final a = _current(actionId);
+    return PlanAction(
+      id: a.id,
+      stepOrder: a.stepOrder,
+      kind: a.kind,
+      title: title ?? a.title,
+      status: a.status,
+      payload: {
+        ...a.payload,
+        if (date != null) 'date': date.toIso8601String().substring(0, 10),
+        'subject': ?subject,
+        'body': ?body,
+        'items': ?items,
+        'edited': true,
+      },
+    );
+  }
+
   final checklists = <String, Set<int>>{};
 
   PlanAction _current(String id) => plan!.actions.firstWhere((a) => a.id == id);

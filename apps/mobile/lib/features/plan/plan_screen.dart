@@ -254,6 +254,7 @@ class _ActionCard extends StatelessWidget {
     final detail = [
       _kindLabel[action.kind] ?? action.kind,
       if (date != null) formatDate(date),
+      if (action.edited) 'edited by you',
       if (action.draftTo != null)
         'to ${action.draftTo == 'hr' ? 'HR' : action.draftTo}',
     ].join(' · ');
@@ -345,6 +346,29 @@ class _ActionCard extends StatelessWidget {
                       ),
                       onPressed: busy ? null : onApprove,
                       child: const Text('Approve'),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: OutlinedButton(
+                      key: Key('edit-${action.id}'),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size(0, 44),
+                      ),
+                      onPressed: busy
+                          ? null
+                          : () async {
+                              final updated =
+                                  await showModalBottomSheet<PlanAction>(
+                                    context: context,
+                                    isScrollControlled: true,
+                                    showDragHandle: true,
+                                    builder: (_) =>
+                                        EditActionSheet(action: action),
+                                  );
+                              if (updated != null) onUpdated(updated);
+                            },
+                      child: const Text('Edit'),
                     ),
                   ),
                   const SizedBox(width: 8),
@@ -528,4 +552,179 @@ class _DoneNote extends StatelessWidget {
   @override
   Widget build(BuildContext context) =>
       Text(text, style: const TextStyle(color: Palette.muted, fontSize: 13));
+}
+
+/// D-041: change a proposed action before approving it. Each kind has its own fields; the
+/// server checks them again (dates from today up to the expiry).
+class EditActionSheet extends StatefulWidget {
+  const EditActionSheet({super.key, required this.action});
+  final PlanAction action;
+
+  @override
+  State<EditActionSheet> createState() => _EditActionSheetState();
+}
+
+class _EditActionSheetState extends State<EditActionSheet> {
+  PlanAction get a => widget.action;
+  late final _title = TextEditingController(text: a.title);
+  late final _subject = TextEditingController(text: a.draftSubject ?? '');
+  late final _body = TextEditingController(text: a.draftBody ?? '');
+  late final _items = TextEditingController(text: a.items.join('\n'));
+  late DateTime? _date = a.date;
+  bool _busy = false;
+  String? _error;
+
+  bool get _hasDate => a.kind == 'calendar_event' || a.kind == 'reminder';
+
+  @override
+  void dispose() {
+    for (final c in [_title, _subject, _body, _items]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _pickDate() async {
+    final today = DateUtils.dateOnly(Services.of(context).now());
+    final due = DateTime.tryParse((a.payload['due_date'] as String?) ?? '');
+    final last = due == null || due.isBefore(today)
+        ? today.add(const Duration(days: 365))
+        : due;
+    final initial =
+        _date == null || _date!.isBefore(today) || _date!.isAfter(last)
+        ? today
+        : _date!;
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: today,
+      lastDate: last,
+      helpText: due == null
+          ? 'Pick a date'
+          : 'Up to the expiry (${formatDate(due)})',
+    );
+    if (picked != null) setState(() => _date = picked);
+  }
+
+  Future<void> _save() async {
+    final title = _title.text.trim();
+    if (title.isEmpty) {
+      setState(() => _error = 'Give it a title.');
+      return;
+    }
+    final items = [
+      for (final line in _items.text.split('\n'))
+        if (line.trim().isNotEmpty) line.trim(),
+    ];
+    if (a.kind == 'checklist' && items.isEmpty) {
+      setState(() => _error = 'Keep at least one item.');
+      return;
+    }
+    if (a.kind == 'draft_message' && _body.text.trim().isEmpty) {
+      setState(() => _error = 'The message can\'t be empty.');
+      return;
+    }
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final nav = Navigator.of(context);
+    try {
+      final updated = await Services.of(context).api.editAction(
+        a.id,
+        title: title == a.title ? null : title,
+        date: _hasDate && _date != a.date ? _date : null,
+        subject: a.kind == 'draft_message' ? _subject.text.trim() : null,
+        body: a.kind == 'draft_message' ? _body.text.trim() : null,
+        items: a.kind == 'checklist' ? items : null,
+      );
+      nav.pop(updated);
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.fromLTRB(
+      20,
+      0,
+      20,
+      20 + MediaQuery.viewInsetsOf(context).bottom,
+    ),
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Text(
+            'Edit before you approve',
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.w600),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            key: const Key('edit-title'),
+            controller: _title,
+            decoration: const InputDecoration(labelText: 'Title'),
+          ),
+          if (_hasDate) ...[
+            const SizedBox(height: 12),
+            OutlinedButton.icon(
+              key: const Key('edit-date'),
+              icon: const Icon(Icons.event),
+              label: Text(_date == null ? 'Pick a date' : formatDate(_date!)),
+              onPressed: _pickDate,
+            ),
+          ],
+          if (a.kind == 'checklist') ...[
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('edit-items'),
+              controller: _items,
+              minLines: 3,
+              maxLines: 10,
+              decoration: const InputDecoration(
+                labelText: 'Items, one per line',
+              ),
+            ),
+          ],
+          if (a.kind == 'draft_message') ...[
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('edit-subject'),
+              controller: _subject,
+              decoration: const InputDecoration(labelText: 'Subject'),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              key: const Key('edit-body'),
+              controller: _body,
+              minLines: 4,
+              maxLines: 12,
+              decoration: const InputDecoration(labelText: 'Message'),
+            ),
+          ],
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Text(_error!, style: const TextStyle(color: Palette.red)),
+            ),
+          const SizedBox(height: 20),
+          FilledButton(
+            key: const Key('edit-save'),
+            onPressed: _busy ? null : _save,
+            child: Text(_busy ? 'Saving…' : 'Save changes'),
+          ),
+          const SizedBox(height: 6),
+          const Text(
+            'Nothing happens until you approve it.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: Palette.muted, fontSize: 13),
+          ),
+        ],
+      ),
+    ),
+  );
 }
