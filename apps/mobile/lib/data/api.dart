@@ -48,6 +48,9 @@ abstract class DaftarApi {
 
   /// D-053: of two copies that disagree, this one is right; the other is archived.
   Future<Document> keepDocument(String id);
+
+  /// D-054: a question about the user's own documents and plan.
+  Future<AskReply> ask(String message);
   Future<Plan?> getPlan();
 
   /// Plans again now (D-035). Cheap on the server when nothing changed.
@@ -220,6 +223,10 @@ class HttpDaftarApi implements DaftarApi {
       if (issueDate != null) 'issue_date': isoDate(issueDate),
     }),
   );
+
+  @override
+  Future<AskReply> ask(String message) async =>
+      AskReply.fromJson(await _post('/ask', {'message': message}));
 
   @override
   Future<Document> keepDocument(String id) async =>

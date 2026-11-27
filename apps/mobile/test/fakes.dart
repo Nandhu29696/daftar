@@ -294,6 +294,21 @@ class FakeApi implements DaftarApi {
 
   final kept = <String>[];
 
+  /// Questions asked, and what the next one gets back (an AskReply or an exception).
+  final asked = <String>[];
+  Object askReply = const AskReply(
+    kind: 'answer',
+    text: 'Renew your residence visa first: the Emirates ID needs it.',
+  );
+
+  @override
+  Future<AskReply> ask(String message) async {
+    asked.add(message);
+    final r = askReply;
+    if (r is Exception) throw r;
+    return r as AskReply;
+  }
+
   @override
   Future<Document> keepDocument(String id) async {
     kept.add(id);

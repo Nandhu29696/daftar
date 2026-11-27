@@ -131,6 +131,39 @@ class DocumentMatch {
       DocumentMatch(kind: j['kind'] as String, message: j['message'] as String);
 }
 
+/// D-054: Daftar's reply to a typed question. A decline names the official channel to use.
+class AskReply {
+  const AskReply({
+    required this.kind,
+    required this.text,
+    this.category,
+    this.channelName,
+    this.channelUrls = const [],
+  });
+
+  /// answer or decline.
+  final String kind;
+  final String text;
+  final String? category;
+  final String? channelName;
+  final List<String> channelUrls;
+
+  bool get declined => kind == 'decline';
+
+  factory AskReply.fromJson(Map<String, dynamic> j) {
+    final channel = j['channel'] as Map<String, dynamic>?;
+    return AskReply(
+      kind: j['kind'] as String,
+      text: j['text'] as String,
+      category: j['category'] as String?,
+      channelName: channel?['name'] as String?,
+      channelUrls: [
+        for (final u in (channel?['urls'] as List? ?? [])) u as String,
+      ],
+    );
+  }
+}
+
 /// What server reading found (POST /documents/read).
 class ReadResult {
   const ReadResult({required this.document, required this.suspiciousText});
