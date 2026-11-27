@@ -88,12 +88,12 @@ class _PlanBodyState extends State<_PlanBody> {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Palette.tealSoft,
+            color: Palette.primarySoft,
             borderRadius: BorderRadius.circular(14),
           ),
           child: const Text(
             'Nothing is added to your calendar or sent until you approve it.',
-            style: TextStyle(color: Color(0xFF0B3F39), fontSize: 15),
+            style: TextStyle(color: Palette.primary, fontSize: 15),
           ),
         ),
         const SizedBox(height: 16),
@@ -148,7 +148,7 @@ class _StepHeader extends StatelessWidget {
       children: [
         CircleAvatar(
           radius: 15,
-          backgroundColor: Palette.teal,
+          backgroundColor: Palette.primary,
           child: Text(
             '$number',
             style: const TextStyle(
@@ -268,7 +268,7 @@ class _ActionCard extends StatelessWidget {
               children: [
                 Icon(
                   _kindIcon[action.kind] ?? Icons.task_alt,
-                  color: Palette.teal,
+                  color: Palette.primary,
                   size: 22,
                 ),
                 const SizedBox(width: 10),

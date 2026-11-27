@@ -126,10 +126,21 @@ class _PlanCard extends StatelessWidget {
         p?.summary ??
         'Add your documents and Daftar will work out what to renew, and in what order.';
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        color: Palette.teal,
-        borderRadius: BorderRadius.circular(20),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Palette.primary, Color(0xFF223D6B)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x3314284B),
+            blurRadius: 18,
+            offset: Offset(0, 8),
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -137,7 +148,7 @@ class _PlanCard extends StatelessWidget {
           Text(
             title.toUpperCase(),
             style: const TextStyle(
-              color: Color(0xFFCFE6E0),
+              color: Palette.goldLight,
               fontSize: 13,
               fontWeight: FontWeight.w600,
               letterSpacing: 0.8,
@@ -156,9 +167,9 @@ class _PlanCard extends StatelessWidget {
           const SizedBox(height: 14),
           FilledButton(
             style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: Palette.teal,
-              minimumSize: const Size(0, 44),
+              backgroundColor: Palette.gold,
+              foregroundColor: Palette.primary,
+              minimumSize: const Size(0, 46),
             ),
             onPressed: () =>
                 p == null ? context.push('/add') : context.push('/plan'),
@@ -209,6 +220,8 @@ class _DocumentRow extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
         color: Palette.surface,
+        elevation: 1.5,
+        shadowColor: const Color(0x2214284B),
         borderRadius: BorderRadius.circular(16),
         child: InkWell(
           borderRadius: BorderRadius.circular(16),
@@ -297,6 +310,8 @@ class _FineGrid extends StatelessWidget {
               width: width,
               child: Material(
                 color: Palette.surface,
+                elevation: 1.5,
+                shadowColor: const Color(0x2214284B),
                 borderRadius: BorderRadius.circular(14),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(14),
