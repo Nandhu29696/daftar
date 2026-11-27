@@ -33,7 +33,7 @@ One monorepo, trunk-based: short branches off `main`, squash-merged through a PR
    `Database · migrations + RLS tests`, `App · analyze + test`, `Backend · Docker build` required.
 3. Turn on secret scanning and push protection. Dependabot config is already in `.github/`.
 4. `pipx install pre-commit && pre-commit install` (ruff, gitleaks, YAML checks).
-5. Create GitHub environment `staging` with secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`,
+5. Add repository secrets (Settings → Secrets and variables → Actions; environments need a paid plan on private repos): `SUPABASE_ACCESS_TOKEN`, `SUPABASE_DB_PASSWORD`,
    `STAGING_DEPLOY_HOOK`, `MODEL_GATEWAY_URL`, `MODEL_API_KEY` and variables
    `SUPABASE_PROJECT_REF`, `STAGING_API_URL`.
 
@@ -55,6 +55,8 @@ ollama pull qwen3:4b                                  # dev model
 Why eval is not on every PR: it calls paid models. Label a PR `eval` when it touches prompts,
 the Reader, the Planner or the rules. Raise `baseline.json` each time a better result is merged,
 so accuracy can only go up.
+
+**GitHub Actions is switched off for now.** See [CI_PLAN.md](CI_PLAN.md) for when and how to turn it on, and its costs. Until then run `bash scripts/check.sh` before pushing.
 
 Still to add, each in its own sprint: Flutter Web deploy (D-046), end-to-end smoke test with one
 sample document (D-057), Android APK build (D-070), iOS via Codemagic (D-073), and a `release.yml`
