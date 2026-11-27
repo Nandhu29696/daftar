@@ -163,4 +163,20 @@ void main() {
     // Tests run without WEB_BASE_URL, so the phone app hides the links.
     expect(legalUrl('privacy.html'), isNull);
   });
+
+  testWidgets('no Google button unless the build has a client ID', (
+    tester,
+  ) async {
+    await pumpApp(tester, auth: FakeAuth(signedIn: false));
+    expect(find.byKey(const Key('google')), findsNothing);
+  });
+
+  testWidgets('Continue with Google signs in and goes Home', (tester) async {
+    final auth = FakeAuth(signedIn: false)..googleAvailable = true;
+    await pumpApp(tester, auth: auth);
+    await tester.tap(find.byKey(const Key('google')));
+    await tester.pumpAndSettle();
+    expect(auth.googleSignIns, 1);
+    expect(find.text('Good morning, Aisha'), findsOneWidget);
+  });
 }

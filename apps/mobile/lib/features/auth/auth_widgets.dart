@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../data/auth.dart';
 
@@ -132,4 +133,61 @@ String? checkNewPassword(String password, String confirm) {
 String? checkEmail(String email) {
   final ok = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
   return ok ? null : 'Enter your email address.';
+}
+
+/// "or" + "Continue with Google". Shown only when the build has a Google client ID.
+class GoogleButton extends StatefulWidget {
+  const GoogleButton({super.key});
+
+  @override
+  State<GoogleButton> createState() => _GoogleButtonState();
+}
+
+class _GoogleButtonState extends State<GoogleButton> {
+  bool _busy = false;
+  String? _error;
+
+  Future<void> _go() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await Services.of(context).auth.signInWithGoogle();
+    } on SignInException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!Services.of(context).auth.googleAvailable) {
+      return const SizedBox.shrink();
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 16),
+        const Row(
+          children: [
+            Expanded(child: Divider()),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 12),
+              child: Text('or', style: TextStyle(color: Palette.muted)),
+            ),
+            Expanded(child: Divider()),
+          ],
+        ),
+        const SizedBox(height: 16),
+        OutlinedButton(
+          key: const Key('google'),
+          onPressed: _busy ? null : _go,
+          child: Text(_busy ? 'Opening Google…' : 'Continue with Google'),
+        ),
+        ErrorText(_error),
+      ],
+    );
+  }
 }

@@ -27,3 +27,6 @@ The local key is the Supabase CLI's demo key, the same on every computer.
 (`web/privacy.html`, `web/terms.html`, D-086), which the phone app links to from Register and
 Privacy. Leave it empty and the phone app hides those links; the web build always uses its own
 address.
+
+`GOOGLE_WEB_CLIENT_ID` is the Google OAuth "Web application" client ID (public). Set it to show
+"Continue with Google"; see docs/GOOGLE_SIGN_IN.md.

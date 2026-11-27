@@ -119,6 +119,10 @@ automatically.
 
 Open email links on the phone that has the app installed; the link opens the app.
 
+Google sign-in (D-047): follow docs/GOOGLE_SIGN_IN.md (Google Cloud clients, Supabase Google
+provider, then GOOGLE_WEB_CLIENT_ID in env/local.json and env/uat.json). Without it the
+"Continue with Google" button stays hidden.
+
 Two-step sign-in (D-044): Privacy -> Two-step sign-in -> set up an authenticator app
 (Google/Microsoft Authenticator). Supabase has authenticator-app MFA on by default:
     Dashboard -> Authentication -> Multi-Factor -> "TOTP (App Authenticator)" = Enabled

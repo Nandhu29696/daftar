@@ -28,6 +28,17 @@ abstract final class AppConfig {
   /// Empty: the phone app hides those links.
   static const webBaseUrl = String.fromEnvironment('WEB_BASE_URL');
 
+  /// Google sign-in (D-047): the OAuth "Web application" client ID from Google Cloud, the
+  /// same one entered in Supabase. Public, not a secret. Empty: no Google button.
+  static const googleWebClientId = String.fromEnvironment(
+    'GOOGLE_WEB_CLIENT_ID',
+  );
+
+  /// iOS only: the iOS OAuth client ID. Empty on Android and web.
+  static const googleIosClientId = String.fromEnvironment(
+    'GOOGLE_IOS_CLIENT_ID',
+  );
+
   static bool get isProd => envName == 'prod';
 
   static bool get hasSupabase =>

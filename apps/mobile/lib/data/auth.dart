@@ -1,4 +1,9 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:crypto/crypto.dart';
 import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../app/config.dart';
@@ -51,6 +56,13 @@ abstract class AuthService implements Listenable {
 
   Future<void> signIn(String email, String password);
   Future<void> signOut();
+
+  /// Whether this build can offer "Continue with Google" (D-047).
+  bool get googleAvailable;
+
+  /// Signs in with Google; creates the account on first use. Returns quietly if the user
+  /// closes the Google sheet. On the web this leaves the page and comes back signed in.
+  Future<void> signInWithGoogle();
 
   /// Creates an account. [name] becomes the "self" person (see handle_new_user).
   Future<RegisterResult> register({
@@ -140,7 +152,74 @@ class SupabaseAuthService extends ChangeNotifier implements AuthService {
   }
 
   @override
-  Future<void> signOut() => _auth.signOut();
+  Future<void> signOut() async {
+    await _auth.signOut();
+    if (_googleReady) await GoogleSignIn.instance.signOut();
+  }
+
+  bool _googleReady = false;
+
+  /// Google takes the hashed nonce once, at initialize; Supabase gets the raw one each time.
+  String? _googleNonce;
+
+  @override
+  bool get googleAvailable => AppConfig.googleWebClientId.isNotEmpty;
+
+  @override
+  Future<void> signInWithGoogle() async {
+    if (!googleAvailable) {
+      throw const SignInException('Google sign-in is not set up.');
+    }
+    try {
+      if (kIsWeb) {
+        // The web build goes through Google's page and returns to this site.
+        await _auth.signInWithOAuth(
+          OAuthProvider.google,
+          redirectTo: redirectUrl,
+        );
+        return;
+      }
+      // Phone: Google's own account sheet, then the ID token goes to Supabase. The nonce ties
+      // the token to this sign-in so a stolen token can't be replayed.
+      final google = GoogleSignIn.instance;
+      if (!_googleReady) {
+        final rawNonce = _googleNonce = _randomNonce();
+        await google.initialize(
+          serverClientId: AppConfig.googleWebClientId,
+          clientId: AppConfig.googleIosClientId.isEmpty
+              ? null
+              : AppConfig.googleIosClientId,
+          nonce: sha256.convert(utf8.encode(rawNonce)).toString(),
+        );
+        _googleReady = true;
+      }
+      final account = await google.authenticate();
+      final idToken = account.authentication.idToken;
+      if (idToken == null) {
+        throw const SignInException(
+          "Google didn't confirm who you are. Try again.",
+        );
+      }
+      await _auth.signInWithIdToken(
+        provider: OAuthProvider.google,
+        idToken: idToken,
+        nonce: _googleNonce,
+      );
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) return;
+      throw SignInException(
+        e.description ??
+            'Google sign-in did not work. Try again or use your email.',
+      );
+    } on AuthException catch (e) {
+      throw SignInException(_messageFor(e));
+    }
+  }
+
+  static String _randomNonce() {
+    final r = Random.secure();
+    return base64UrlEncode(List<int>.generate(32, (_) => r.nextInt(256)));
+  }
 
   @override
   Future<RegisterResult> register({
@@ -355,6 +434,12 @@ class UnconfiguredAuthService extends ChangeNotifier implements AuthService {
 
   @override
   Future<void> signOut() async {}
+
+  @override
+  bool get googleAvailable => false;
+
+  @override
+  Future<void> signInWithGoogle() async => throw _notSetUp;
 
   @override
   Future<RegisterResult> register({
