@@ -52,6 +52,16 @@ abstract class DaftarApi {
   Future<PlanAction> approve(String actionId);
   Future<PlanAction> reject(String actionId);
 
+  /// D-041: change a proposed action before approving it. Null fields stay as they are.
+  Future<PlanAction> editAction(
+    String actionId, {
+    String? title,
+    DateTime? date,
+    String? subject,
+    String? body,
+    List<String>? items,
+  });
+
   // The Doer (D-036): approved actions only.
   Future<PlanAction> markDone(String actionId);
   Future<PlanAction> saveChecklist(String actionId, Set<int> checked);
@@ -238,6 +248,35 @@ class HttpDaftarApi implements DaftarApi {
   Future<Plan?> getPlan() async {
     final body = await _get('/plan');
     return body == null ? null : Plan.fromJson(body);
+  }
+
+  @override
+  Future<PlanAction> editAction(
+    String actionId, {
+    String? title,
+    DateTime? date,
+    String? subject,
+    String? body,
+    List<String>? items,
+  }) async {
+    final changes = {
+      'title': ?title,
+      if (date != null)
+        'date':
+            '${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}',
+      'subject': ?subject,
+      'body': ?body,
+      'items': ?items,
+    };
+    return PlanAction.fromJson(
+      await _send(
+        _client.patch(
+          _uri('/actions/$actionId'),
+          headers: _headers,
+          body: jsonEncode(changes),
+        ),
+      ),
+    );
   }
 
   @override
