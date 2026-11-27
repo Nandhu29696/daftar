@@ -12,6 +12,26 @@ enum RegisterResult {
   checkEmail,
 }
 
+/// A half-finished authenticator set-up: show [qrSvg] (or [secret]) and ask for a code.
+class MfaEnrolment {
+  const MfaEnrolment({
+    required this.factorId,
+    required this.qrSvg,
+    required this.secret,
+    required this.uri,
+  });
+  final String factorId;
+
+  /// SVG markup of a QR code for [uri].
+  final String qrSvg;
+
+  /// The key to type in by hand if the QR code can't be scanned. Never log it.
+  final String secret;
+
+  /// otpauth:// link that opens an authenticator app on this phone.
+  final String uri;
+}
+
 /// Shortest password the app accepts. Supabase's own minimum is lower; this is ours.
 const minPasswordLength = 8;
 
@@ -48,6 +68,30 @@ abstract class AuthService implements Listenable {
 
   /// Changes the password of a signed-in user; checks [current] first.
   Future<void> changePassword({required String current, required String next});
+
+  // --- Two-step sign-in (D-044): an authenticator app (TOTP), no SMS -----------------------
+
+  /// Signed in with a password, but an authenticator app is set up: the six-digit code is
+  /// still needed before anything else (the API answers `mfa_required` until then).
+  bool get needsMfaCode;
+
+  /// Checks a code from the authenticator app and upgrades the session (aal1 → aal2).
+  Future<void> verifyMfaCode(String code);
+
+  /// Whether this account has a working authenticator app.
+  Future<bool> hasAuthenticator();
+
+  /// Starts setting up an authenticator app. Any earlier unfinished set-up is discarded.
+  Future<MfaEnrolment> startMfaEnrolment();
+
+  /// Finishes the set-up with the first code the app shows.
+  Future<void> finishMfaEnrolment(String factorId, String code);
+
+  /// Abandons a set-up that was started but not finished.
+  Future<void> cancelMfaEnrolment(String factorId);
+
+  /// Turns two-step sign-in off.
+  Future<void> removeAuthenticator();
 }
 
 class SupabaseAuthService extends ChangeNotifier implements AuthService {
@@ -166,6 +210,98 @@ class SupabaseAuthService extends ChangeNotifier implements AuthService {
     }
   }
 
+  @override
+  bool get needsMfaCode {
+    if (!isSignedIn) return false;
+    final aal = _auth.mfa.getAuthenticatorAssuranceLevel();
+    return aal.currentLevel == AuthenticatorAssuranceLevels.aal1 &&
+        aal.nextLevel == AuthenticatorAssuranceLevels.aal2;
+  }
+
+  @override
+  Future<void> verifyMfaCode(String code) async {
+    final factors = _auth.currentUser?.factors ?? const <Factor>[];
+    final factor = factors
+        .where(
+          (f) =>
+              f.factorType == FactorType.totp &&
+              f.status == FactorStatus.verified,
+        )
+        .firstOrNull;
+    if (factor == null) {
+      throw const SignInException('No authenticator app is set up.');
+    }
+    await _verify(factor.id, code);
+  }
+
+  @override
+  Future<bool> hasAuthenticator() async =>
+      (await _auth.mfa.listFactors()).totp.isNotEmpty;
+
+  @override
+  Future<MfaEnrolment> startMfaEnrolment() async {
+    try {
+      final all = (await _auth.mfa.listFactors()).all;
+      for (final f in all.where((f) => f.status != FactorStatus.verified)) {
+        await _auth.mfa.unenroll(f.id);
+      }
+      final res = await _auth.mfa.enroll(
+        factorType: FactorType.totp,
+        issuer: 'Daftar',
+        friendlyName: 'Authenticator app',
+      );
+      final totp = res.totp!;
+      return MfaEnrolment(
+        factorId: res.id,
+        qrSvg: totp.qrCode,
+        secret: totp.secret,
+        uri: totp.uri,
+      );
+    } on AuthException catch (e) {
+      throw SignInException(_messageFor(e));
+    }
+  }
+
+  @override
+  Future<void> finishMfaEnrolment(String factorId, String code) =>
+      _verify(factorId, code);
+
+  @override
+  Future<void> cancelMfaEnrolment(String factorId) async {
+    try {
+      await _auth.mfa.unenroll(factorId);
+    } on AuthException {
+      // Nothing to undo if it is already gone.
+    }
+  }
+
+  @override
+  Future<void> removeAuthenticator() async {
+    try {
+      for (final f in (await _auth.mfa.listFactors()).all) {
+        await _auth.mfa.unenroll(f.id);
+      }
+      // The session still says aal2; refresh so it matches the account again.
+      await _auth.refreshSession();
+      notifyListeners();
+    } on AuthException catch (e) {
+      throw SignInException(_messageFor(e));
+    }
+  }
+
+  Future<void> _verify(String factorId, String code) async {
+    try {
+      await _auth.mfa.challengeAndVerify(factorId: factorId, code: code.trim());
+      notifyListeners();
+    } on AuthException catch (e) {
+      throw SignInException(
+        e.code == 'mfa_verification_failed' || e.statusCode == '422'
+            ? "That code didn't work. Check the time on your phone and try the newest code."
+            : _messageFor(e),
+      );
+    }
+  }
+
   static bool _isBadCredentials(AuthException e) =>
       e.code == 'invalid_credentials' || e.statusCode == '400';
 
@@ -238,4 +374,26 @@ class UnconfiguredAuthService extends ChangeNotifier implements AuthService {
     required String current,
     required String next,
   }) async => throw _notSetUp;
+
+  @override
+  bool get needsMfaCode => false;
+
+  @override
+  Future<void> verifyMfaCode(String code) async => throw _notSetUp;
+
+  @override
+  Future<bool> hasAuthenticator() async => false;
+
+  @override
+  Future<MfaEnrolment> startMfaEnrolment() async => throw _notSetUp;
+
+  @override
+  Future<void> finishMfaEnrolment(String factorId, String code) async =>
+      throw _notSetUp;
+
+  @override
+  Future<void> cancelMfaEnrolment(String factorId) async {}
+
+  @override
+  Future<void> removeAuthenticator() async => throw _notSetUp;
 }

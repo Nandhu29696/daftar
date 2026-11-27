@@ -170,6 +170,11 @@ class _PrivacyBodyState extends State<_PrivacyBody> {
           ),
         ),
       OutlinedButton(
+        onPressed: () => context.push('/account/mfa'),
+        child: const Text('Two-step sign-in'),
+      ),
+      const SizedBox(height: 8),
+      OutlinedButton(
         onPressed: () => context.push('/account/password'),
         child: const Text('Change password'),
       ),
