@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:daftar/app/app.dart';
 import 'package:daftar/data/api.dart';
 import 'package:daftar/data/models.dart';
+import 'package:daftar/features/home/home_screen.dart';
 import 'package:daftar/widgets/common.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -56,7 +57,7 @@ void main() {
       );
       await tester.tap(find.byKey(const Key('sign-in')));
       await tester.pumpAndSettle();
-      expect(find.text('Hello, Aisha'), findsOneWidget);
+      expect(find.text('Good morning, Aisha'), findsOneWidget);
     },
   );
 
@@ -72,7 +73,20 @@ void main() {
     // Insurance ends in 14 days, the Emirates ID date was read below 80%, the passport is fine.
     expect(find.text('Renew now'), findsOneWidget);
     expect(find.text('Check date'), findsOneWidget);
-    expect(find.widgetWithText(StatusPill, 'All good'), findsOneWidget);
+    expect(find.text('Tuesday 1 December'), findsOneWidget);
+    expect(find.text('You · expires in 14 days'), findsOneWidget);
+    // Fine documents are compact tiles under "All good", as in the design.
+    await tester.scrollUntilVisible(
+      find.text('Valid to May 2030'),
+      200,
+      scrollable: find
+          .descendant(
+            of: find.byType(HomeScreen),
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
+    expect(find.text('All good'), findsOneWidget);
   });
 
   testWidgets('approving an action calls the API and updates the plan', (
@@ -155,7 +169,7 @@ void main() {
       api.saved.single.expiryDate,
       isNull,
     ); // never guessed: saved as needing a date
-    expect(find.text('Hello, Aisha'), findsOneWidget);
+    expect(find.text('Good morning, Aisha'), findsOneWidget);
   });
 
   group('reading on the server', () {
@@ -180,7 +194,7 @@ void main() {
         find.text('Saved your Residence visa, valid until 14 Feb 2027.'),
         findsOneWidget,
       );
-      expect(find.text('Hello, Aisha'), findsOneWidget);
+      expect(find.text('Good morning, Aisha'), findsOneWidget);
     });
 
     testWidgets('unsure dates send the user to check them', (tester) async {

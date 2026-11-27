@@ -104,44 +104,68 @@ class _TabShell extends StatelessWidget {
 
   static const _titles = ['Daftar', 'Documents', 'Family', 'Privacy and data'];
 
+  /// The bar has five slots, as in the design: the middle one is the raised + button.
+  static const _gap = 2;
+  int get _barIndex =>
+      shell.currentIndex >= _gap ? shell.currentIndex + 1 : shell.currentIndex;
+
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(_titles[shell.currentIndex])),
-    body: shell,
-    floatingActionButton: FloatingActionButton(
-      tooltip: 'Add a document',
-      backgroundColor: Palette.teal,
-      foregroundColor: Colors.white,
-      shape: const CircleBorder(),
-      onPressed: () => context.push('/add'),
-      child: const Icon(Icons.add, size: 28),
+    appBar: AppBar(
+      title: shell.currentIndex == 0
+          ? const BrandTitle()
+          : Text(_titles[shell.currentIndex]),
     ),
-    bottomNavigationBar: NavigationBar(
-      selectedIndex: shell.currentIndex,
-      onDestinationSelected: (i) =>
-          shell.goBranch(i, initialLocation: i == shell.currentIndex),
-      destinations: const [
-        NavigationDestination(
-          icon: Icon(Icons.home_outlined),
-          selectedIcon: Icon(Icons.home),
-          label: 'Home',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.description_outlined),
-          selectedIcon: Icon(Icons.description),
-          label: 'Documents',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.people_outline),
-          selectedIcon: Icon(Icons.people),
-          label: 'Family',
-        ),
-        NavigationDestination(
-          icon: Icon(Icons.shield_outlined),
-          selectedIcon: Icon(Icons.shield),
-          label: 'Privacy',
-        ),
-      ],
+    body: shell,
+    floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+    floatingActionButton: Padding(
+      padding: const EdgeInsets.only(top: 18),
+      child: FloatingActionButton(
+        tooltip: 'Add a document',
+        onPressed: () => context.push('/add'),
+        child: const Icon(Icons.add, size: 28),
+      ),
+    ),
+    bottomNavigationBar: DecoratedBox(
+      decoration: const BoxDecoration(
+        border: Border(top: BorderSide(color: Palette.line)),
+      ),
+      child: NavigationBar(
+        selectedIndex: _barIndex,
+        onDestinationSelected: (i) {
+          if (i == _gap) return;
+          final branch = i > _gap ? i - 1 : i;
+          shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
+        },
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.description_outlined),
+            selectedIcon: Icon(Icons.description),
+            label: 'Documents',
+          ),
+          // Room for the + button.
+          NavigationDestination(
+            enabled: false,
+            icon: SizedBox.shrink(),
+            label: '',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.people_outline),
+            selectedIcon: Icon(Icons.people),
+            label: 'Family',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.shield_outlined),
+            selectedIcon: Icon(Icons.shield),
+            label: 'Privacy',
+          ),
+        ],
+      ),
     ),
   );
 }

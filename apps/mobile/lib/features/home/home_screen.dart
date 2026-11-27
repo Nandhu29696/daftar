@@ -75,11 +75,17 @@ class _HomeBody extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
       children: [
         Text(
-          self == null ? 'Hello' : 'Hello, ${self.name.split(' ').first}',
-          style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w600),
+          self == null
+              ? greeting(today)
+              : '${greeting(today)}, ${self.name.split(' ').first}',
+          style: const TextStyle(
+            fontSize: 26,
+            fontWeight: FontWeight.w600,
+            letterSpacing: -0.2,
+          ),
         ),
         Text(
-          formatDate(today),
+          longDate(today),
           style: const TextStyle(fontSize: 15, color: Palette.muted),
         ),
         const SizedBox(height: 18),
@@ -96,8 +102,7 @@ class _HomeBody extends StatelessWidget {
           if (fine.isNotEmpty) ...[
             const SizedBox(height: 8),
             const _SectionTitle('All good'),
-            for (final d in fine)
-              _DocumentRow(doc: d, person: names[d.personId], today: today),
+            _FineGrid(docs: fine, people: names),
           ],
         ],
       ],
@@ -179,6 +184,7 @@ class _SectionTitle extends StatelessWidget {
   );
 }
 
+/// A "Coming up" row: a date block, what and whose, and how urgent (design: Home).
 class _DocumentRow extends StatelessWidget {
   const _DocumentRow({
     required this.doc,
@@ -198,24 +204,143 @@ class _DocumentRow extends StatelessWidget {
     final expiry = doc.expiryDate;
     final detail = expiry == null
         ? 'Expiry date needed'
-        : 'Expires ${formatDate(expiry)}';
+        : relativeExpiry(expiry, today);
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
-      child: Card(
-        child: ListTile(
-          minVerticalPadding: 12,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16),
-          title: Text(
-            doc.type.label,
-            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-          ),
-          subtitle: Text(who.isEmpty ? detail : '$who · $detail'),
-          trailing: StatusPill.forUrgency(urgencyOf(doc, today)),
+      child: Material(
+        color: Palette.surface,
+        borderRadius: BorderRadius.circular(16),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(16),
           onTap: () => context.go('/documents'),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            child: Row(
+              children: [
+                SizedBox(
+                  width: 44,
+                  child: expiry == null
+                      ? const Icon(Icons.event_busy, color: Palette.amber)
+                      : Column(
+                          children: [
+                            Text(
+                              '${expiry.day}',
+                              style: const TextStyle(
+                                fontSize: 20,
+                                fontWeight: FontWeight.w700,
+                                height: 1,
+                                fontFeatures: [FontFeature.tabularFigures()],
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              monthShort(expiry).toUpperCase(),
+                              style: const TextStyle(
+                                fontSize: 12,
+                                color: Palette.muted,
+                                letterSpacing: 0.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        doc.type.label,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        who.isEmpty ? detail : '$who · $detail',
+                        style: const TextStyle(
+                          fontSize: 14,
+                          color: Palette.muted,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                StatusPill.forUrgency(urgencyOf(doc, today)),
+              ],
+            ),
+          ),
         ),
       ),
     );
   }
+}
+
+/// "All good": small tiles, two per row (design: Home).
+class _FineGrid extends StatelessWidget {
+  const _FineGrid({required this.docs, required this.people});
+
+  final List<Document> docs;
+  final Map<String, Person> people;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final width = (box.maxWidth - 10) / 2;
+      return Wrap(
+        spacing: 10,
+        runSpacing: 10,
+        children: [
+          for (final d in docs)
+            SizedBox(
+              width: width,
+              child: Material(
+                color: Palette.surface,
+                borderRadius: BorderRadius.circular(14),
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(14),
+                  onTap: () => context.go('/documents'),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 14,
+                      vertical: 12,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          _tileTitle(d, people[d.personId]),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          d.expiryDate == null
+                              ? 'No expiry date'
+                              : 'Valid to ${monthShort(d.expiryDate!)} '
+                                    '${d.expiryDate!.year}',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            color: Palette.green,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+
+  static String _tileTitle(Document d, Person? p) =>
+      p == null || p.isSelf ? d.type.label : '${d.type.label} · ${p.name}';
 }
 
 class _EmptyDocuments extends StatelessWidget {
