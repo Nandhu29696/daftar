@@ -17,6 +17,13 @@ abstract final class AppConfig {
   static const supabaseUrl = String.fromEnvironment('SUPABASE_URL');
   static const supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
+  /// Where sign-up and password-reset emails send the phone app back to. The scheme is
+  /// registered in AndroidManifest.xml and Info.plist.
+  static const authRedirectUrl = String.fromEnvironment(
+    'AUTH_REDIRECT_URL',
+    defaultValue: 'ae.daftar.daftar://auth-callback',
+  );
+
   static bool get isProd => envName == 'prod';
 
   static bool get hasSupabase =>

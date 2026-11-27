@@ -36,7 +36,7 @@ void main() {
     (tester) async {
       final auth = FakeAuth(signedIn: false);
       await pumpApp(tester, auth: auth);
-      expect(find.text('Sign in'), findsOneWidget);
+      expect(find.byKey(const Key('sign-in')), findsOneWidget);
 
       await tester.enterText(
         find.widgetWithText(TextField, 'Email'),
@@ -46,7 +46,7 @@ void main() {
         find.widgetWithText(TextField, 'Password'),
         'wrong',
       );
-      await tester.tap(find.text('Sign in'));
+      await tester.tap(find.byKey(const Key('sign-in')));
       await tester.pumpAndSettle();
       expect(find.text("That email and password don't match."), findsOneWidget);
 
@@ -54,7 +54,7 @@ void main() {
         find.widgetWithText(TextField, 'Password'),
         'right',
       );
-      await tester.tap(find.text('Sign in'));
+      await tester.tap(find.byKey(const Key('sign-in')));
       await tester.pumpAndSettle();
       expect(find.text('Hello, Aisha'), findsOneWidget);
     },

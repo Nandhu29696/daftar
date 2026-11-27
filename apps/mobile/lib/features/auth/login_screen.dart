@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/services.dart';
-import '../../app/theme.dart';
 import '../../data/auth.dart';
+import 'auth_widgets.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -40,74 +41,48 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    body: SafeArea(
-      child: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 420),
-            child: AutofillGroup(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const Row(
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Text(
-                        'Daftar',
-                        style: TextStyle(
-                          fontSize: 34,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      SizedBox(width: 10),
-                      Text(
-                        'دفتر',
-                        style: TextStyle(
-                          fontSize: 26,
-                          fontWeight: FontWeight.w600,
-                          color: Palette.teal,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Your documents, what to renew, and in what order.',
-                    style: TextStyle(fontSize: 16, color: Palette.muted),
-                  ),
-                  const SizedBox(height: 32),
-                  TextField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    decoration: const InputDecoration(labelText: 'Email'),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _password,
-                    obscureText: true,
-                    autofillHints: const [AutofillHints.password],
-                    decoration: const InputDecoration(labelText: 'Password'),
-                    onSubmitted: (_) => _signIn(),
-                  ),
-                  if (_error != null) ...[
-                    const SizedBox(height: 12),
-                    Text(_error!, style: const TextStyle(color: Palette.red)),
-                  ],
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    onPressed: _busy ? null : _signIn,
-                    child: Text(_busy ? 'Signing in…' : 'Sign in'),
-                  ),
-                ],
-              ),
-            ),
-          ),
+  Widget build(BuildContext context) => AuthScaffold(
+    title: 'Sign in',
+    subtitle: 'Your documents, what to renew, and in what order.',
+    children: [
+      TextField(
+        controller: _email,
+        keyboardType: TextInputType.emailAddress,
+        autofillHints: const [AutofillHints.email],
+        decoration: const InputDecoration(labelText: 'Email'),
+      ),
+      const SizedBox(height: 12),
+      PasswordField(
+        controller: _password,
+        label: 'Password',
+        onSubmitted: (_) => _signIn(),
+      ),
+      Align(
+        alignment: AlignmentDirectional.centerEnd,
+        child: TextButton(
+          onPressed: () => context.push('/forgot-password'),
+          child: const Text('Forgot password?'),
         ),
       ),
-    ),
+      ErrorText(_error),
+      const SizedBox(height: 12),
+      FilledButton(
+        key: const Key('sign-in'),
+        onPressed: _busy ? null : _signIn,
+        child: Text(_busy ? 'Signing in…' : 'Sign in'),
+      ),
+      const SizedBox(height: 20),
+      Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          const Text('New to Daftar?'),
+          TextButton(
+            onPressed: () => context.push('/register'),
+            child: const Text('Create an account'),
+          ),
+        ],
+      ),
+    ],
   );
 }
