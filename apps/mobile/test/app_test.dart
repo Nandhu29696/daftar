@@ -200,6 +200,58 @@ void main() {
       expect(find.text('Good morning, Aisha'), findsOneWidget);
     });
 
+    testWidgets('a repeat says so and adds nothing new (D-053)', (
+      tester,
+    ) async {
+      final api = FakeApi()
+        ..readResult = ReadResult(
+          document: Document(
+            id: 'd2',
+            personId: 'p1',
+            type: DocType.passport,
+            status: 'confirmed',
+            expiryDate: DateTime(2030, 5, 1),
+            issueDate: DateTime(2020, 5, 2),
+            needsConfirming: const [],
+            match: const DocumentMatch(
+              kind: 'duplicate',
+              message:
+                  'You already saved this document, so nothing new was added.',
+            ),
+          ),
+          suspiciousText: false,
+        );
+      await takePhotoOnServer(tester, api);
+      expect(
+        find.text('You already saved this document, so nothing new was added.'),
+        findsOneWidget,
+      );
+      expect(find.text('Good morning, Aisha'), findsOneWidget);
+    });
+
+    testWidgets('copies that disagree open Documents to settle them (D-053)', (
+      tester,
+    ) async {
+      const message = 'This disagrees with one you saved before.';
+      final api = FakeApi()
+        ..readResult = ReadResult(
+          document: Document(
+            id: 'd9',
+            personId: 'p1',
+            type: DocType.residenceVisa,
+            status: 'conflict',
+            expiryDate: DateTime(2027, 7, 15),
+            issueDate: DateTime(2025, 1, 16),
+            needsConfirming: const [],
+            match: const DocumentMatch(kind: 'conflict', message: message),
+          ),
+          suspiciousText: false,
+        );
+      await takePhotoOnServer(tester, api);
+      expect(find.text(message), findsOneWidget);
+      expect(find.text('Documents'), findsWidgets);
+    });
+
     testWidgets('unsure dates send the user to check them', (tester) async {
       final api = FakeApi()
         ..readResult = ReadResult(
@@ -257,6 +309,51 @@ void main() {
     await tester.tap(find.text('Sign out'));
     await tester.pumpAndSettle();
     expect(auth.isSignedIn, isFalse);
+  });
+
+  testWidgets('the user keeps the right copy of a document (D-053)', (
+    tester,
+  ) async {
+    final api = FakeApi();
+    for (final (id, expiry) in [
+      ('v1', DateTime(2027, 1, 15)),
+      ('v2', DateTime(2027, 7, 15)),
+    ]) {
+      api.documents.add(
+        Document(
+          id: id,
+          personId: 'p1',
+          type: DocType.residenceVisa,
+          status: 'conflict',
+          expiryDate: expiry,
+          issueDate: DateTime(2025, 1, 16),
+          needsConfirming: const [],
+        ),
+      );
+    }
+    await pumpApp(tester, api: api);
+    await tester.tap(find.text('Documents').last);
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('Two copies of a document disagree'),
+      findsOneWidget,
+    );
+    expect(find.text('Disagrees'), findsNWidgets(2));
+
+    await tester.scrollUntilVisible(find.byKey(const Key('keep-v1')), 200);
+    await tester.tap(find.byKey(const Key('keep-v1')));
+    await tester.pumpAndSettle();
+    expect(find.text('Keep this Residence visa?'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, 'Keep this one'));
+    await tester.pumpAndSettle();
+
+    expect(api.kept, ['v1']);
+    expect(api.refreshes, 1); // the plan is rebuilt with the kept copy
+    expect(find.text('Disagrees'), findsNothing);
+    expect(
+      find.textContaining('Two copies of a document disagree'),
+      findsNothing,
+    );
   });
 }
 

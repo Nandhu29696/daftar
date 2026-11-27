@@ -45,6 +45,9 @@ abstract class DaftarApi {
     String filename,
     String mimeType,
   );
+
+  /// D-053: of two copies that disagree, this one is right; the other is archived.
+  Future<Document> keepDocument(String id);
   Future<Plan?> getPlan();
 
   /// Plans again now (D-035). Cheap on the server when nothing changed.
@@ -217,6 +220,10 @@ class HttpDaftarApi implements DaftarApi {
       if (issueDate != null) 'issue_date': isoDate(issueDate),
     }),
   );
+
+  @override
+  Future<Document> keepDocument(String id) async =>
+      Document.fromJson(await _post('/documents/$id/keep', const {}));
 
   @override
   Future<ReadResult> readOnServer(

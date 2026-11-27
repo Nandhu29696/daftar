@@ -9,7 +9,7 @@ enum Urgency { overdue, now, soon, check, later, ok }
 
 /// How urgent a document is, from its expiry date. Matches the design's pills.
 Urgency urgencyOf(Document d, DateTime today) {
-  if (d.needsConfirmation) return Urgency.check;
+  if (d.needsConfirmation || d.inConflict) return Urgency.check;
   final expiry = d.expiryDate;
   if (expiry == null) return Urgency.check;
   final days = DateUtils.dateOnly(expiry)
@@ -170,7 +170,9 @@ class _LoadViewState<T> extends State<LoadView<T>> {
 
   Future<void> _reload() async {
     final next = widget.load();
-    setState(() => _future = next);
+    setState(() {
+      _future = next;
+    });
     try {
       await next;
     } on Object {

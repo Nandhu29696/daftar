@@ -292,6 +292,29 @@ class FakeApi implements DaftarApi {
   @override
   Future<List<Document>> listDocuments() async => documents;
 
+  final kept = <String>[];
+
+  @override
+  Future<Document> keepDocument(String id) async {
+    kept.add(id);
+    final d = documents.firstWhere((x) => x.id == id);
+    final keptDoc = Document(
+      id: d.id,
+      personId: d.personId,
+      type: d.type,
+      status: 'confirmed',
+      expiryDate: d.expiryDate,
+      issueDate: d.issueDate,
+      needsConfirming: const [],
+    );
+    final at = documents.indexOf(d);
+    documents[at] = keptDoc;
+    documents.removeWhere(
+      (x) => x.inConflict && x.type == d.type && x.personId == d.personId,
+    );
+    return keptDoc;
+  }
+
   @override
   Future<Document> saveDocument(DocumentDraft draft) async {
     saved.add(draft);

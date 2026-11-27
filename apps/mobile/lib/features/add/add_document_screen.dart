@@ -91,6 +91,9 @@ class _AddDocumentScreenState extends State<AddDocumentScreen> {
     if (doc.needsConfirmation) {
       if (warning.isNotEmpty) showMessage(context, warning.trim());
       context.go('/documents/confirm', extra: (document: doc, person: null));
+    } else if (doc.match != null) {
+      showMessage(context, '${doc.match!.message}$warning');
+      context.go(doc.match!.isConflict ? '/documents' : '/');
     } else {
       final expiry = doc.expiryDate;
       showMessage(
@@ -254,7 +257,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
   Future<void> _save() async {
     setState(() => _busy = true);
     try {
-      await Services.of(context).api.saveDocument(
+      final doc = await Services.of(context).api.saveDocument(
         DocumentDraft(
           personId: widget.personId,
           type: _type,
@@ -268,7 +271,8 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
       );
       if (!mounted) return;
       refreshPlanQuietly(Services.of(context).api);
-      context.go('/');
+      if (doc.match != null) showMessage(context, doc.match!.message);
+      context.go(doc.match?.isConflict == true ? '/documents' : '/');
     } on ApiException catch (e) {
       if (mounted) showMessage(context, e.message);
     } finally {

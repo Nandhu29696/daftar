@@ -124,15 +124,21 @@ class _ConfirmDateScreenState extends State<ConfirmDateScreen> {
     });
     final api = Services.of(context).api;
     try {
-      await api.confirmDocument(d.id, expiryDate: expiry, issueDate: issue);
+      final saved = await api.confirmDocument(
+        d.id,
+        expiryDate: expiry,
+        issueDate: issue,
+      );
       refreshPlanQuietly(api);
       if (!mounted) return;
+      final match = saved.match;
       showMessage(
         context,
-        'Saved: your ${d.type.label} expires on ${formatDate(expiry)}. '
-        'Updating your plan.',
+        match?.message ??
+            'Saved: your ${d.type.label} expires on ${formatDate(expiry)}. '
+                'Updating your plan.',
       );
-      context.go('/');
+      context.go(match?.isConflict == true ? '/documents' : '/');
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } finally {
