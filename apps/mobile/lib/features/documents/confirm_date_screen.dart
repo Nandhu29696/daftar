@@ -135,10 +135,32 @@ class _ConfirmDateScreenState extends State<ConfirmDateScreen> {
       showMessage(
         context,
         match?.message ??
-            'Saved: your ${d.type.label} expires on ${formatDate(expiry)}. '
+            'Saved: your ${d.name} expires on ${formatDate(expiry)}. '
                 'Updating your plan.',
       );
       context.go(match?.isConflict == true ? '/documents' : '/');
+    } on ApiException catch (e) {
+      if (mounted) setState(() => _error = e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  /// D-052: an "other" card (library, gym) may have no expiry at all. Only the user says so.
+  Future<void> _noExpiry() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    final api = Services.of(context).api;
+    try {
+      await api.confirmDocument(d.id, expiryDate: null, noExpiry: true);
+      if (!mounted) return;
+      showMessage(
+        context,
+        'Saved your ${d.name} with no expiry date. It stays out of your plan.',
+      );
+      context.go('/documents');
     } on ApiException catch (e) {
       if (mounted) setState(() => _error = e.message);
     } finally {
@@ -170,7 +192,7 @@ class _ConfirmDateScreenState extends State<ConfirmDateScreen> {
                   child: Icon(Icons.badge_outlined, color: Palette.primary),
                 ),
                 title: Text(
-                  d.type.label,
+                  d.name,
                   style: const TextStyle(
                     fontWeight: FontWeight.w600,
                     fontSize: 16,
@@ -322,6 +344,14 @@ class _ConfirmDateScreenState extends State<ConfirmDateScreen> {
               onPressed: _busy ? null : () => context.go('/add'),
               child: const Text('Retake the photo'),
             ),
+            if (d.type == DocType.other) ...[
+              const SizedBox(height: 4),
+              TextButton(
+                key: const Key('no-expiry'),
+                onPressed: _busy ? null : _noExpiry,
+                child: const Text('This card has no expiry date'),
+              ),
+            ],
           ],
         ),
       ),

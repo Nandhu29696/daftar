@@ -34,10 +34,13 @@ abstract class DaftarApi {
   Future<Person> addPerson(String name, String relation);
   Future<List<Document>> listDocuments();
   Future<Document> saveDocument(DocumentDraft draft);
+
+  /// [expiryDate] null with [noExpiry]: an "other" document with no expiry at all (D-052).
   Future<Document> confirmDocument(
     String id, {
-    required DateTime expiryDate,
+    required DateTime? expiryDate,
     DateTime? issueDate,
+    bool noExpiry = false,
   });
   Future<ReadResult> readOnServer(
     String personId,
@@ -218,12 +221,14 @@ class HttpDaftarApi implements DaftarApi {
   @override
   Future<Document> confirmDocument(
     String id, {
-    required DateTime expiryDate,
+    required DateTime? expiryDate,
     DateTime? issueDate,
+    bool noExpiry = false,
   }) async => Document.fromJson(
     await _post('/documents/$id/confirm', {
-      'expiry_date': isoDate(expiryDate),
+      if (expiryDate != null) 'expiry_date': isoDate(expiryDate),
       if (issueDate != null) 'issue_date': isoDate(issueDate),
+      if (noExpiry) 'no_expiry': true,
     }),
   );
 

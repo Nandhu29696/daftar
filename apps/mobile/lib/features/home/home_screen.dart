@@ -271,7 +271,7 @@ class _DocumentRow extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        doc.type.label,
+                        doc.name,
                         style: const TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
@@ -363,7 +363,7 @@ class _FineGrid extends StatelessWidget {
   );
 
   static String _tileTitle(Document d, Person? p) =>
-      p == null || p.isSelf ? d.type.label : '${d.type.label} · ${p.name}';
+      p == null || p.isSelf ? d.name : '${d.name} · ${p.name}';
 }
 
 class _EmptyDocuments extends StatelessWidget {
