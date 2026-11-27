@@ -17,7 +17,7 @@ flutter build apk --release --dart-define-from-file=env/uat.json
 | File | API | Supabase |
 |---|---|---|
 | `local.json` | API on this PC (`127.0.0.1:8000`; phone over USB with `adb reverse`) | `npx supabase start` |
-| `uat.json` | API on the VPS (HTTPS) | hosted project `yczqqqyypyictlvdncgv` |
+| `uat.json` | API on the VPS: `https://api.daftar.sugas-aitech.in` | hosted project `yczqqqyypyictlvdncgv` |
 
 Only public values belong here: the Supabase **publishable** (anon) key is meant to ship inside
 apps; row-level security protects the data. Never put a secret or service-role key in these files.
