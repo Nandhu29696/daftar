@@ -336,6 +336,14 @@ class FakeApi implements DaftarApi {
   @override
   Future<Plan?> getPlan() async => plan;
 
+  int refreshes = 0;
+
+  @override
+  Future<Plan?> refreshPlan() async {
+    refreshes++;
+    return plan;
+  }
+
   PlanAction _set(String id, String status) =>
       plan!.actions.firstWhere((a) => a.id == id).withStatus(status);
 

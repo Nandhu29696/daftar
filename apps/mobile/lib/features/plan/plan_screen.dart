@@ -15,7 +15,7 @@ class PlanScreen extends StatelessWidget {
     appBar: AppBar(title: const Text('Your renewal plan')),
     body: LoadView<Plan?>(
       load: Services.of(context).api.getPlan,
-      builder: (context, plan, _) => plan == null
+      builder: (context, plan, reload) => plan == null
           ? const Padding(
               padding: EdgeInsets.all(24),
               child: Text(
@@ -23,7 +23,13 @@ class PlanScreen extends StatelessWidget {
                 style: TextStyle(color: Palette.muted, fontSize: 15),
               ),
             )
-          : _PlanBody(plan: plan),
+          : RefreshIndicator(
+              onRefresh: () async {
+                await Services.of(context).api.refreshPlan();
+                await reload();
+              },
+              child: _PlanBody(plan: plan),
+            ),
     ),
   );
 }
@@ -60,6 +66,12 @@ class _PlanBodyState extends State<_PlanBody> {
   @override
   Widget build(BuildContext context) {
     final pending = _actions.where((a) => a.isProposed).length;
+    // Actions grouped by the plan step they belong to, in step order.
+    final steps = <int, List<PlanAction>>{};
+    for (final a in _actions) {
+      (steps[a.step] ??= []).add(a);
+    }
+    final ordered = steps.keys.toList()..sort();
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
       children: [
@@ -81,16 +93,20 @@ class _PlanBodyState extends State<_PlanBody> {
           ),
         ),
         const SizedBox(height: 16),
-        for (final a in _actions) ...[
-          _ActionCard(
-            action: a,
-            busy: _busy.contains(a.id),
-            onApprove: () => _decide(a, approve: true),
-            onReject: () => _decide(a, approve: false),
-          ),
+        for (final n in ordered) ...[
+          _StepHeader(number: n, first: steps[n]!.first),
+          const SizedBox(height: 8),
+          for (final a in steps[n]!) ...[
+            _ActionCard(
+              action: a,
+              busy: _busy.contains(a.id),
+              onApprove: () => _decide(a, approve: true),
+              onReject: () => _decide(a, approve: false),
+            ),
+            const SizedBox(height: 8),
+          ],
           const SizedBox(height: 10),
         ],
-        const SizedBox(height: 6),
         Text(
           pending == 0
               ? 'All actions decided.'
@@ -102,6 +118,75 @@ class _PlanBodyState extends State<_PlanBody> {
         const Text(
           'Daftar never submits, pays or signs anything. You apply through ICP or GDRFA yourself.',
           style: TextStyle(fontSize: 13, color: Palette.muted),
+        ),
+      ],
+    );
+  }
+}
+
+/// "1  Renew your residence visa" with why it comes in this order.
+class _StepHeader extends StatelessWidget {
+  const _StepHeader({required this.number, required this.first});
+  final int number;
+  final PlanAction first;
+
+  @override
+  Widget build(BuildContext context) {
+    final title = first.stepTitle;
+    if (title == null) return const SizedBox.shrink(); // older plans: no steps
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        CircleAvatar(
+          radius: 15,
+          backgroundColor: Palette.teal,
+          child: Text(
+            '$number',
+            style: const TextStyle(
+              color: Colors.white,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 18,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+              if ((first.why ?? '').isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
+                    first.why!,
+                    style: const TextStyle(color: Palette.muted, fontSize: 14),
+                  ),
+                ),
+              if (first.officialChannel != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Text(
+                    'You apply through ${first.officialChannel}.',
+                    style: const TextStyle(color: Palette.muted, fontSize: 13),
+                  ),
+                ),
+              if (first.simulated)
+                const Padding(
+                  padding: EdgeInsets.only(top: 6),
+                  child: StatusPill(
+                    'Rule not yet confirmed',
+                    fg: Palette.amber,
+                    bg: Palette.amberSoft,
+                  ),
+                ),
+            ],
+          ),
         ),
       ],
     );
@@ -120,6 +205,19 @@ class _ActionCard extends StatelessWidget {
   final bool busy;
   final VoidCallback onApprove;
   final VoidCallback onReject;
+
+  static const _kindLabel = {
+    'calendar_event': 'Calendar',
+    'reminder': 'Reminder',
+    'checklist': 'Checklist',
+    'draft_message': 'Message draft',
+  };
+  static const _kindIcon = {
+    'calendar_event': Icons.event_outlined,
+    'reminder': Icons.notifications_none,
+    'checklist': Icons.checklist,
+    'draft_message': Icons.mail_outline,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +239,13 @@ class _ActionCard extends StatelessWidget {
       ),
       _ => const StatusPill('Proposed', fg: Palette.grey, bg: Palette.greySoft),
     };
+    final date = action.date;
+    final detail = [
+      _kindLabel[action.kind] ?? action.kind,
+      if (date != null) formatDate(date),
+      if (action.draftTo != null)
+        'to ${action.draftTo == 'hr' ? 'HR' : action.draftTo}',
+    ].join(' · ');
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(14),
@@ -150,19 +255,71 @@ class _ActionCard extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Icon(
+                  _kindIcon[action.kind] ?? Icons.task_alt,
+                  color: Palette.teal,
+                  size: 22,
+                ),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: Text(
-                    '${action.stepOrder}. ${action.title}',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        action.title,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        detail,
+                        style: const TextStyle(
+                          color: Palette.muted,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(width: 8),
                 pill,
               ],
             ),
+            if (action.items.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              for (final item in action.items)
+                Padding(
+                  padding: const EdgeInsets.only(left: 32, top: 2),
+                  child: Text('• $item', style: const TextStyle(fontSize: 14)),
+                ),
+            ],
+            if (action.draftBody != null) ...[
+              const SizedBox(height: 8),
+              Container(
+                margin: const EdgeInsets.only(left: 32),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: Palette.ground,
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Text(
+                  [
+                    if ((action.draftSubject ?? '').isNotEmpty)
+                      'Subject: ${action.draftSubject}\n',
+                    action.draftBody!,
+                  ].join('\n'),
+                  style: const TextStyle(fontSize: 14, height: 1.4),
+                ),
+              ),
+              const Padding(
+                padding: EdgeInsets.only(left: 32, top: 4),
+                child: Text(
+                  'You send it yourself. Daftar never sends messages for you.',
+                  style: TextStyle(color: Palette.muted, fontSize: 12),
+                ),
+              ),
+            ],
             if (action.isProposed) ...[
               const SizedBox(height: 12),
               Row(

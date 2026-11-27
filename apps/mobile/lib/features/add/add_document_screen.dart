@@ -84,6 +84,7 @@ class _AddDocumentScreenState extends State<AddDocumentScreen> {
 
   void _showResult(ReadResult result) {
     final doc = result.document;
+    refreshPlanQuietly(Services.of(context).api);
     final warning = result.suspiciousText
         ? ' It had text telling Daftar what to do, which was ignored.'
         : '';
@@ -268,7 +269,9 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
           },
         ),
       );
-      if (mounted) context.go('/');
+      if (!mounted) return;
+      refreshPlanQuietly(Services.of(context).api);
+      context.go('/');
     } on ApiException catch (e) {
       if (mounted) showMessage(context, e.message);
     } finally {

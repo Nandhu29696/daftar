@@ -114,6 +114,7 @@ class PlanAction {
     required this.kind,
     required this.title,
     required this.status,
+    this.payload = const {},
   });
 
   final String id;
@@ -122,7 +123,25 @@ class PlanAction {
   final String title;
   final String status;
 
+  /// What the Planner (D-035) wrote: step, step_title, why, date, items, to/subject/body,
+  /// doc_type, due_date, simulated, official_channel. Older plans have none of it.
+  final Map<String, dynamic> payload;
+
   bool get isProposed => status == 'proposed';
+
+  /// The plan step this action belongs to (1, 2, ...). Falls back to the action's own order.
+  int get step => (payload['step'] as int?) ?? stepOrder;
+  String? get stepTitle => payload['step_title'] as String?;
+  String? get why => payload['why'] as String?;
+  DateTime? get date => DateTime.tryParse((payload['date'] as String?) ?? '');
+  List<String> get items => [
+    for (final i in (payload['items'] as List?) ?? const []) '$i',
+  ];
+  String? get draftTo => payload['to'] as String?;
+  String? get draftSubject => payload['subject'] as String?;
+  String? get draftBody => payload['body'] as String?;
+  bool get simulated => payload['simulated'] == true;
+  String? get officialChannel => payload['official_channel'] as String?;
 
   PlanAction withStatus(String s) => PlanAction(
     id: id,
@@ -130,6 +149,7 @@ class PlanAction {
     kind: kind,
     title: title,
     status: s,
+    payload: payload,
   );
 
   factory PlanAction.fromJson(Map<String, dynamic> j) => PlanAction(
@@ -138,6 +158,7 @@ class PlanAction {
     kind: j['kind'] as String,
     title: j['title'] as String,
     status: j['status'] as String,
+    payload: (j['payload'] as Map<String, dynamic>?) ?? const {},
   );
 }
 
