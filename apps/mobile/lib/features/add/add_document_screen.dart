@@ -98,7 +98,7 @@ class _AddDocumentScreenState extends State<AddDocumentScreen> {
       final expiry = doc.expiryDate;
       showMessage(
         context,
-        'Saved your ${doc.type.label}'
+        'Saved your ${doc.name}'
         '${expiry == null ? '' : ', valid until ${formatDate(expiry)}'}.$warning',
       );
       context.go('/');

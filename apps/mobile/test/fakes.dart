@@ -360,15 +360,22 @@ class FakeApi implements DaftarApi {
     return documents.first;
   }
 
-  final confirmed = <({String id, DateTime expiry, DateTime? issue})>[];
+  final confirmed =
+      <({String id, DateTime? expiry, DateTime? issue, bool noExpiry})>[];
 
   @override
   Future<Document> confirmDocument(
     String id, {
-    required DateTime expiryDate,
+    required DateTime? expiryDate,
     DateTime? issueDate,
+    bool noExpiry = false,
   }) async {
-    confirmed.add((id: id, expiry: expiryDate, issue: issueDate));
+    confirmed.add((
+      id: id,
+      expiry: expiryDate,
+      issue: issueDate,
+      noExpiry: noExpiry,
+    ));
     return documents.first;
   }
 

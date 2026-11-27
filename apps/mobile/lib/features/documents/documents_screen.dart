@@ -49,11 +49,13 @@ class DocumentsScreen extends StatelessWidget {
                     child: ListTile(
                       minVerticalPadding: 12,
                       title: Text(
-                        d.type.label,
+                        d.name,
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                       subtitle: Text(
-                        d.expiryDate == null
+                        d.hasNoExpiry
+                            ? 'No expiry date'
+                            : d.expiryDate == null
                             ? 'Expiry date needed'
                             : 'Expires ${formatDate(d.expiryDate!)}',
                       ),

@@ -88,6 +88,15 @@ class Document {
 
   bool get needsConfirmation => status == 'needs_confirmation';
 
+  /// D-052: an "other" card the user said has no expiry date. Never in the plan.
+  bool get hasNoExpiry => status == 'confirmed' && expiryDate == null;
+
+  /// What to call it: an "other" document by the title read from it (Library card).
+  String get name {
+    final title = '${fields['title'] ?? ''}'.trim();
+    return type == DocType.other && title.isNotEmpty ? title : type.label;
+  }
+
   /// D-053: disagrees with another copy; out of the plan until the user keeps one.
   bool get inConflict => status == 'conflict';
 

@@ -11,7 +11,7 @@ enum Urgency { overdue, now, soon, check, later, ok }
 Urgency urgencyOf(Document d, DateTime today) {
   if (d.needsConfirmation || d.inConflict) return Urgency.check;
   final expiry = d.expiryDate;
-  if (expiry == null) return Urgency.check;
+  if (expiry == null) return d.hasNoExpiry ? Urgency.ok : Urgency.check;
   final days = DateUtils.dateOnly(expiry)
       .difference(DateUtils.dateOnly(today))
       .inDays;

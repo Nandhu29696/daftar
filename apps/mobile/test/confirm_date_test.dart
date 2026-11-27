@@ -1,3 +1,4 @@
+import 'package:daftar/data/models.dart';
 import 'package:daftar/features/documents/confirm_date_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -63,5 +64,56 @@ void main() {
     expect(api.confirmed.single.expiry, DateTime(2027, 1, 21));
     expect(api.refreshes, 1); // the plan is rebuilt
     expect(find.text('Good morning, Aisha'), findsOneWidget);
+  });
+
+  testWidgets('an other card with no expiry is saved without one (D-052)', (
+    tester,
+  ) async {
+    final api = FakeApi();
+    api.documents.add(
+      const Document(
+        id: 'd8',
+        personId: 'p1',
+        type: DocType.other,
+        status: 'needs_confirmation',
+        expiryDate: null,
+        issueDate: null,
+        needsConfirming: ['expiry_date'],
+        fields: {'title': 'Community Library Card'},
+      ),
+    );
+    await pumpApp(tester, api: api);
+    await tester.tap(find.text('Documents'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Community Library Card'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(find.text('Expiry date needed'), findsWidgets);
+    await tester.tap(find.text('Community Library Card'));
+    await tester.pumpAndSettle();
+
+    await tester.ensureVisible(find.byKey(const Key('no-expiry')));
+    await tester.tap(find.byKey(const Key('no-expiry')));
+    await tester.pumpAndSettle();
+    expect(api.confirmed.single.id, 'd8');
+    expect(api.confirmed.single.expiry, isNull);
+    expect(api.confirmed.single.noExpiry, isTrue);
+  });
+
+  test('only a confirmed other card counts as having no expiry', () {
+    const card = Document(
+      id: 'x',
+      personId: 'p1',
+      type: DocType.other,
+      status: 'confirmed',
+      expiryDate: null,
+      issueDate: null,
+      needsConfirming: [],
+      fields: {'title': 'Gym card'},
+    );
+    expect(card.hasNoExpiry, isTrue);
+    expect(card.name, 'Gym card');
   });
 }
