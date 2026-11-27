@@ -173,6 +173,13 @@ class _PrivacyBodyState extends State<_PrivacyBody> {
             style: const TextStyle(color: Palette.muted),
           ),
         ),
+      OutlinedButton.icon(
+        key: const Key('open-activity'),
+        icon: const Icon(Icons.history),
+        onPressed: () => context.push('/activity'),
+        label: const Text('Activity: what Daftar did'),
+      ),
+      const SizedBox(height: 8),
       OutlinedButton(
         onPressed: () => context.push('/account/mfa'),
         child: const Text('Two-step sign-in'),

@@ -51,6 +51,9 @@ abstract class DaftarApi {
 
   /// D-054: a question about the user's own documents and plan.
   Future<AskReply> ask(String message);
+
+  /// E-011: what Daftar and the user did, newest first.
+  Future<List<ActivityEvent>> listActivity();
   Future<Plan?> getPlan();
 
   /// Plans again now (D-035). Cheap on the server when nothing changed.
@@ -223,6 +226,12 @@ class HttpDaftarApi implements DaftarApi {
       if (issueDate != null) 'issue_date': isoDate(issueDate),
     }),
   );
+
+  @override
+  Future<List<ActivityEvent>> listActivity() async => [
+    for (final e in await _get('/activity') as List)
+      ActivityEvent.fromJson(e as Map<String, dynamic>),
+  ];
 
   @override
   Future<AskReply> ask(String message) async =>

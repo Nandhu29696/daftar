@@ -131,6 +131,30 @@ class DocumentMatch {
       DocumentMatch(kind: j['kind'] as String, message: j['message'] as String);
 }
 
+/// E-011: one line of the activity feed (from the audit log; no document contents).
+class ActivityEvent {
+  const ActivityEvent({
+    required this.at,
+    required this.who,
+    required this.kind,
+    required this.text,
+  });
+
+  final DateTime at;
+
+  /// you, daftar or system.
+  final String who;
+  final String kind;
+  final String text;
+
+  factory ActivityEvent.fromJson(Map<String, dynamic> j) => ActivityEvent(
+    at: DateTime.parse(j['at'] as String).toLocal(),
+    who: j['who'] as String,
+    kind: j['kind'] as String,
+    text: j['text'] as String,
+  );
+}
+
 /// D-054: Daftar's reply to a typed question. A decline names the official channel to use.
 class AskReply {
   const AskReply({
