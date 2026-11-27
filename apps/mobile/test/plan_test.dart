@@ -11,6 +11,7 @@ const _visa = {
   'step_title': 'Renew your residence visa',
   'why': 'First, because your Emirates ID is renewed with it.',
   'doc_type': 'residence_visa',
+  'document_id': 'd9',
   'official_channel': 'ICP or GDRFA',
   'simulated': false,
 };
@@ -71,6 +72,41 @@ Plan plannerPlan() => const Plan(
 );
 
 void main() {
+  testWidgets('a step opens its form answers and official link (E-012)', (
+    tester,
+  ) async {
+    final api = FakeApi()..plan = plannerPlan();
+    await pumpApp(tester, api: api);
+    await tester.tap(find.text('Review plan'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('form-pack-1')));
+    await tester.pumpAndSettle();
+
+    expect(api.packsAsked, ['d9']);
+    expect(find.text('Renew your residence visa'), findsOneWidget);
+    expect(find.text('N1234567'), findsOneWidget);
+    expect(find.text('Not in Daftar yet'), findsOneWidget);
+    expect(find.text('Official page, checked by Daftar'), findsOneWidget);
+    expect(
+      find.text('Daftar never fills in or submits the form.'),
+      findsOneWidget,
+    );
+
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      },
+    );
+    await tester.tap(find.byKey(const Key('copy-Passport number')));
+    await tester.pump();
+    expect(copied, 'N1234567');
+  });
+
   testWidgets('plan steps show why, when, what to have ready and the draft', (
     tester,
   ) async {

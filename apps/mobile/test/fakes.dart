@@ -318,6 +318,32 @@ class FakeApi implements DaftarApi {
   @override
   Future<List<ActivityEvent>> listActivity() async => activity;
 
+  /// E-012: packs asked for, and what one returns.
+  final packsAsked = <String>[];
+  FormPack pack = const FormPack(
+    service: 'Renew a residence visa',
+    fields: [
+      (label: 'Passport number', value: 'N1234567'),
+      (label: 'Emirates ID number', value: null),
+    ],
+    links: [
+      (
+        label: 'ICP: renew residence',
+        url: 'https://icp.gov.ae/en/services-details',
+        verified: true,
+      ),
+    ],
+    haveReady: ['Valid health insurance'],
+    callScript: 'Hello, I am Aisha. My visa expires on 2027-01-15.',
+    never: 'Daftar never fills in or submits the form.',
+  );
+
+  @override
+  Future<FormPack> formPack(String documentId) async {
+    packsAsked.add(documentId);
+    return pack;
+  }
+
   /// Questions asked, and what the next one gets back (an AskReply or an exception).
   final asked = <String>[];
   Object askReply = const AskReply(

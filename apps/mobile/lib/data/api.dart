@@ -57,6 +57,9 @@ abstract class DaftarApi {
 
   /// E-011: what Daftar and the user did, newest first.
   Future<List<ActivityEvent>> listActivity();
+
+  /// E-012: the official form's answers for this document's renewal, ready to copy.
+  Future<FormPack> formPack(String documentId);
   Future<Plan?> getPlan();
 
   /// Plans again now (D-035). Cheap on the server when nothing changed.
@@ -230,6 +233,11 @@ class HttpDaftarApi implements DaftarApi {
       if (issueDate != null) 'issue_date': isoDate(issueDate),
       if (noExpiry) 'no_expiry': true,
     }),
+  );
+
+  @override
+  Future<FormPack> formPack(String documentId) async => FormPack.fromJson(
+    await _get('/documents/$documentId/form-pack') as Map<String, dynamic>,
   );
 
   @override
