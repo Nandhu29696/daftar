@@ -1,4 +1,8 @@
+import 'package:add_2_calendar/add_2_calendar.dart' as cal;
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:share_plus/share_plus.dart';
 
 import '../../app/services.dart';
 import '../../app/theme.dart';
@@ -102,6 +106,11 @@ class _PlanBodyState extends State<_PlanBody> {
               busy: _busy.contains(a.id),
               onApprove: () => _decide(a, approve: true),
               onReject: () => _decide(a, approve: false),
+              onUpdated: (updated) => setState(
+                () => _actions = [
+                  for (final x in _actions) x.id == updated.id ? updated : x,
+                ],
+              ),
             ),
             const SizedBox(height: 8),
           ],
@@ -199,12 +208,14 @@ class _ActionCard extends StatelessWidget {
     required this.busy,
     required this.onApprove,
     required this.onReject,
+    required this.onUpdated,
   });
 
   final PlanAction action;
   final bool busy;
   final VoidCallback onApprove;
   final VoidCallback onReject;
+  final ValueChanged<PlanAction> onUpdated;
 
   static const _kindLabel = {
     'calendar_event': 'Calendar',
@@ -286,7 +297,8 @@ class _ActionCard extends StatelessWidget {
                 pill,
               ],
             ),
-            if (action.items.isNotEmpty) ...[
+            if (action.items.isNotEmpty &&
+                !(action.isApproved || action.isDone)) ...[
               const SizedBox(height: 8),
               for (final item in action.items)
                 Padding(
@@ -320,6 +332,8 @@ class _ActionCard extends StatelessWidget {
                 ),
               ),
             ],
+            if (action.isApproved || action.isDone)
+              _DoIt(action: action, onUpdated: onUpdated),
             if (action.isProposed) ...[
               const SizedBox(height: 12),
               Row(
@@ -352,4 +366,166 @@ class _ActionCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// What the Doer (D-036) offers once an action is approved. Daftar never sends or submits:
+/// the phone's calendar saves the event, the user sends the draft.
+class _DoIt extends StatefulWidget {
+  const _DoIt({required this.action, required this.onUpdated});
+  final PlanAction action;
+  final ValueChanged<PlanAction> onUpdated;
+
+  @override
+  State<_DoIt> createState() => _DoItState();
+}
+
+class _DoItState extends State<_DoIt> {
+  bool _busy = false;
+
+  PlanAction get a => widget.action;
+
+  Future<void> _run(Future<PlanAction> Function() step) async {
+    setState(() => _busy = true);
+    try {
+      widget.onUpdated(await step());
+    } on ApiException catch (e) {
+      if (mounted) showMessage(context, e.message);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _addToCalendar() async {
+    final api = Services.of(context).api;
+    final day = a.date!;
+    final opened = await cal.Add2Calendar.addEvent2Cal(
+      cal.Event(
+        title: a.title,
+        description: [
+          if ((a.why ?? '').isNotEmpty) a.why!,
+          if (a.officialChannel != null)
+            'You apply through ${a.officialChannel}.',
+          'Planned with Daftar.',
+        ].join('\n'),
+        startDate: day,
+        endDate: day.add(const Duration(days: 1)),
+        allDay: true,
+      ),
+    );
+    if (!opened) {
+      if (mounted) showMessage(context, 'No calendar app found on this phone.');
+      return;
+    }
+    await _run(() => api.markDone(a.id));
+  }
+
+  String get _draftText => [
+    if ((a.draftSubject ?? '').isNotEmpty) a.draftSubject!,
+    a.draftBody ?? '',
+  ].join('\n\n');
+
+  @override
+  Widget build(BuildContext context) {
+    final api = Services.of(context).api;
+    final date = a.date;
+    final children = <Widget>[];
+    switch (a.kind) {
+      case 'calendar_event' when date != null:
+        children.add(
+          a.isDone
+              ? const _DoneNote('Added to your calendar.')
+              : kIsWeb
+              ? const _DoneNote(
+                  'Open the plan on your phone to add this to your calendar.',
+                )
+              : OutlinedButton.icon(
+                  key: Key('calendar-${a.id}'),
+                  icon: const Icon(Icons.event_available),
+                  label: const Text('Add to calendar'),
+                  onPressed: _busy ? null : _addToCalendar,
+                ),
+        );
+      case 'reminder' when date != null:
+        children.add(
+          _DoneNote(
+            a.isDone
+                ? 'Reminder sent.'
+                : 'Daftar will remind you on ${formatDate(date)} if reminders are on.',
+          ),
+        );
+      case 'checklist':
+        final ticked = a.checked;
+        for (final (i, item) in a.items.indexed) {
+          children.add(
+            CheckboxListTile(
+              key: Key('tick-${a.id}-$i'),
+              contentPadding: EdgeInsets.zero,
+              dense: true,
+              controlAffinity: ListTileControlAffinity.leading,
+              title: Text(item, style: const TextStyle(fontSize: 14)),
+              value: ticked.contains(i),
+              onChanged: _busy || a.isDone
+                  ? null
+                  : (on) => _run(
+                      () => api.saveChecklist(
+                        a.id,
+                        on == true ? {...ticked, i} : ({...ticked}..remove(i)),
+                      ),
+                    ),
+            ),
+          );
+        }
+        if (a.isDone) children.add(const _DoneNote('All ready.'));
+      case 'draft_message':
+        children.add(
+          Wrap(
+            spacing: 8,
+            runSpacing: 4,
+            children: [
+              OutlinedButton.icon(
+                icon: const Icon(Icons.copy, size: 18),
+                label: const Text('Copy'),
+                onPressed: () async {
+                  await Clipboard.setData(ClipboardData(text: _draftText));
+                  if (context.mounted) showMessage(context, 'Copied.');
+                },
+              ),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.share, size: 18),
+                label: const Text('Share'),
+                onPressed: () => SharePlus.instance.share(
+                  ShareParams(text: a.draftBody, subject: a.draftSubject),
+                ),
+              ),
+              if (!a.isDone)
+                TextButton(
+                  key: Key('sent-${a.id}'),
+                  onPressed: _busy
+                      ? null
+                      : () => _run(() => api.markDone(a.id)),
+                  child: const Text('I sent it'),
+                ),
+            ],
+          ),
+        );
+        if (a.isDone) children.add(const _DoneNote('Marked as sent.'));
+    }
+    if (children.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(left: 32, top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: children,
+      ),
+    );
+  }
+}
+
+class _DoneNote extends StatelessWidget {
+  const _DoneNote(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) =>
+      Text(text, style: const TextStyle(color: Palette.muted, fontSize: 13));
 }

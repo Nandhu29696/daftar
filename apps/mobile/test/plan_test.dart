@@ -1,4 +1,6 @@
 import 'package:daftar/data/models.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'app_test.dart' show pumpApp;
@@ -107,5 +109,79 @@ void main() {
     expect(a.step, 3);
     expect(a.stepTitle, isNull);
     expect(a.date, isNull);
+  });
+
+  group('after approval (the Doer)', () {
+    Plan approved() {
+      final p = plannerPlan();
+      return Plan(
+        id: p.id,
+        summary: p.summary,
+        actions: [for (final a in p.actions) a.withStatus('approved')],
+      );
+    }
+
+    Future<void> tapVisible(WidgetTester tester, Finder f) async {
+      await tester.scrollUntilVisible(f, 150);
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+    }
+
+    Future<void> openPlan(WidgetTester tester, FakeApi api) async {
+      await pumpApp(tester, api: api);
+      await tester.tap(find.text('Review plan'));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Add to calendar opens the phone calendar and marks it done', (
+      tester,
+    ) async {
+      final calls = <MethodCall>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('add_2_calendar'),
+        (call) async {
+          calls.add(call);
+          return true;
+        },
+      );
+      final api = FakeApi()..plan = approved();
+      await openPlan(tester, api);
+      await tester.tap(find.byKey(const Key('calendar-c1')));
+      await tester.pumpAndSettle();
+      expect(calls.single.arguments['title'], 'Start residence visa renewal');
+      expect(calls.single.arguments['allDay'], isTrue);
+      expect(api.done, ['c1']);
+      expect(find.text('Added to your calendar.'), findsOneWidget);
+    });
+
+    testWidgets('checklist ticks are saved; all ticked means done', (
+      tester,
+    ) async {
+      final api = FakeApi()..plan = approved();
+      await openPlan(tester, api);
+      await tapVisible(tester, find.byKey(const Key('tick-c2-0')));
+      await tester.pumpAndSettle();
+      expect(api.checklists['c2'], {0});
+      await tapVisible(tester, find.byKey(const Key('tick-c2-1')));
+      await tester.pumpAndSettle();
+      expect(api.checklists['c2'], {0, 1});
+      expect(find.text('All ready.'), findsOneWidget);
+    });
+
+    testWidgets('a draft is sent by the user, then marked as sent', (
+      tester,
+    ) async {
+      final api = FakeApi()..plan = approved();
+      await openPlan(tester, api);
+      final sent = find.byKey(const Key('sent-c3'));
+      await tester.scrollUntilVisible(sent, 200);
+      expect(find.text('Copy'), findsOneWidget);
+      expect(find.text('Share'), findsOneWidget);
+      await tapVisible(tester, sent);
+      await tester.pumpAndSettle();
+      expect(api.done, ['c3']);
+      expect(find.text('Marked as sent.'), findsOneWidget);
+    });
   });
 }

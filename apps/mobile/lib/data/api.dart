@@ -52,6 +52,10 @@ abstract class DaftarApi {
   Future<PlanAction> approve(String actionId);
   Future<PlanAction> reject(String actionId);
 
+  // The Doer (D-036): approved actions only.
+  Future<PlanAction> markDone(String actionId);
+  Future<PlanAction> saveChecklist(String actionId, Set<int> checked);
+
   // Push reminders (D-087).
   Future<void> registerDevice({
     required String token,
@@ -235,6 +239,22 @@ class HttpDaftarApi implements DaftarApi {
     final body = await _get('/plan');
     return body == null ? null : Plan.fromJson(body);
   }
+
+  @override
+  Future<PlanAction> markDone(String actionId) async =>
+      PlanAction.fromJson(await _post('/actions/$actionId/done'));
+
+  @override
+  Future<PlanAction> saveChecklist(String actionId, Set<int> checked) async =>
+      PlanAction.fromJson(
+        await _send(
+          _client.put(
+            _uri('/actions/$actionId/checklist'),
+            headers: _headers,
+            body: jsonEncode({'checked': checked.toList()..sort()}),
+          ),
+        ),
+      );
 
   @override
   Future<Plan?> refreshPlan() async {
