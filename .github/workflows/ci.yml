@@ -1,4 +1,4 @@
-# Runs on every pull request and on main. All jobs must pass to merge (set in branch protection).
+# Runs on every pull request and on main. The backend's CI lives in the daftar-api repo.
 name: CI
 
 on:
@@ -14,36 +14,6 @@ permissions:
   contents: read
 
 jobs:
-  backend:
-    name: Backend · lint + test
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: services/api
-    steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
-        with:
-          enable-cache: true
-          python-version: "3.12"
-      - run: uv sync
-      - run: uv run ruff check .
-      - run: uv run ruff format --check .
-      - run: uv run pytest -q
-
-  database:
-    name: Database · migrations + RLS tests
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
-        with:
-          version: latest
-      # Starts only Postgres; applies every migration and seed.sql from scratch.
-      - run: supabase db start
-      - run: supabase db lint --level error
-      - run: supabase test db
-
   mobile:
     name: App · analyze + test
     runs-on: ubuntu-latest
@@ -70,17 +40,3 @@ jobs:
         run: flutter test
       - if: steps.has_app.outputs.present != 'true'
         run: echo "apps/mobile has no Flutter project yet (tracker D-040); skipping."
-
-  docker:
-    name: Backend · Docker build
-    runs-on: ubuntu-latest
-    needs: backend
-    steps:
-      - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
-      - uses: docker/build-push-action@v6
-        with:
-          context: services/api
-          push: false
-          cache-from: type=gha
-          cache-to: type=gha,mode=max
