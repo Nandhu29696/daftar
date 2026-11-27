@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Daftar privacy policy</title>
+<meta name="description" content="What Daftar collects, why, where it is kept, and how to delete it.">
+<meta name="theme-color" content="#0B6157">
+<link rel="icon" type="image/png" href="favicon.png">
+<style>
+  :root { --teal:#0B6157; --ink:#14201E; --muted:#56635F; --ground:#F4F6F5; --line:#DCE3E0; --soft:#E3F0EC; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ground); color: var(--ink);
+         font: 16px/1.6 "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+  header img { width: 40px; height: 40px; }
+  header b { font-size: 24px; }
+  header span { color: var(--teal); font-weight: 600; font-size: 20px; }
+  h1 { font-size: 30px; line-height: 1.25; margin: 24px 0 4px; }
+  h2 { font-size: 20px; margin: 36px 0 8px; }
+  p, li { max-width: 68ch; }
+  .meta { color: var(--muted); margin: 0 0 24px; }
+  .summary { background: var(--soft); border-radius: 14px; padding: 16px 20px; }
+  .summary ul { margin: 8px 0 0; padding-left: 20px; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: 15px; }
+  th, td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  th { background: #fff; font-weight: 600; }
+  .table { overflow-x: auto; }
+  a { color: var(--teal); }
+  footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid var(--line); color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icons/Icon-192.png" alt="">
+    <b>Daftar</b><span lang="ar">دفتر</span>
+  </header>
+
+  <h1>Privacy policy</h1>
+  <p class="meta">Effective [EFFECTIVE DATE] · <a href="terms.html">Terms of use</a> · <a href="#ar">ملخص بالعربية</a></p>
+
+  <div class="summary">
+    <strong>In short</strong>
+    <ul>
+      <li>Daftar keeps the details of your UAE documents (dates, numbers, names) so it can tell you what to renew and in what order.</li>
+      <li>A photo of a document leaves your phone only if you turn on “Read documents on our server”. The photo is read and then discarded; it is not stored.</li>
+      <li>Daftar never submits, pays, signs or sends anything for you. Every action waits for your approval.</li>
+      <li>We don’t sell your data, show ads, or use your documents to train AI models.</li>
+      <li>“Delete all my data” in the app removes your documents, family members, plans and account.</li>
+    </ul>
+  </div>
+
+  <h2>Who we are</h2>
+  <p>Daftar is operated by [OPERATOR NAME] (“we”). Contact: <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>. This policy covers the Daftar app for Android and iOS and the Daftar web app.</p>
+
+  <h2>What we collect</h2>
+  <div class="table"><table>
+    <tr><th>What</th><th>Examples</th><th>Why</th></tr>
+    <tr><td>Account</td><td>Email address, your name, password (stored only as a secure hash by our sign-in provider), language. If you sign in with Google: your name and email from Google.</td><td>To sign you in and address you.</td></tr>
+    <tr><td>Two-step sign-in</td><td>The secret your authenticator app uses, if you turn this on.</td><td>To check the 6-digit codes.</td></tr>
+    <tr><td>Document details</td><td>Document type, issue and expiry dates, and the fields printed on it: for example Emirates ID number, passport number, visa file number, names in English and Arabic, nationality, sponsor, profession, insurer and policy number, tenancy dates.</td><td>To track expiry dates and plan renewals in the right order.</td></tr>
+    <tr><td>Family members</td><td>Name and relationship (spouse, child, parent, domestic worker) and their document details.</td><td>To plan renewals for people you sponsor. Only if you allow it in Privacy settings.</td></tr>
+    <tr><td>Plans and decisions</td><td>Proposed actions, which ones you approved or rejected, and when.</td><td>To show your plan and act only on what you approved.</td></tr>
+    <tr><td>Privacy choices</td><td>Your consents and when you changed them.</td><td>To respect them and show that we did.</td></tr>
+    <tr><td>Activity record</td><td>What changed, to which record, by whom and when. It records <em>which</em> fields changed, never their contents.</td><td>Security, and evidence that nothing happened without your approval.</td></tr>
+    <tr><td>Usage of the reading service</td><td>Which model read a document, how many tokens, the cost and the outcome. No document contents.</td><td>Cost and quality control.</td></tr>
+    <tr><td>Device token</td><td>A push-notification token for your phone, if you turn on reminders.</td><td>To send renewal reminders.</td></tr>
+  </table></div>
+  <p>We don’t collect your location, contacts, or advertising identifiers, and we don’t use cookies for tracking.</p>
+
+  <h2>Document photos</h2>
+  <p>When you add a document you can either type its details or take a photo. A photo is sent to our server only if you have turned on <strong>“Read documents on our server”</strong> in Privacy settings. If you haven’t, nothing is sent and you type the details yourself.</p>
+  <p>When a photo is sent, we remove its location and camera data, send it to our AI reading service, and save only the details it reads. The photo itself is not stored. If a date is unclear, the app asks you to check it rather than guessing.</p>
+
+  <h2>Who processes your data for us</h2>
+  <div class="table"><table>
+    <tr><th>Service</th><th>What it does</th><th>Where</th></tr>
+    <tr><td>Supabase</td><td>Database, sign-in and file storage. Holds your account and document details.</td><td>South Korea (Seoul)</td></tr>
+    <tr><td>Groq</td><td>Reads document photos, only when you allow server reading.</td><td>United States</td></tr>
+    <tr><td>Our API server</td><td>Runs Daftar’s planning and checks.</td><td>[SERVER COUNTRY]</td></tr>
+    <tr><td>Google</td><td>Sign-in with Google, only if you choose it.</td><td>Global</td></tr>
+    <tr><td>Firebase Cloud Messaging (Google)</td><td>Delivers reminders to your phone, only if you turn them on.</td><td>Global</td></tr>
+  </table></div>
+  <p>These services act on our instructions. Because some of them are outside the UAE, your data is transferred abroad; we use providers with contractual data-protection commitments and send each only what its job needs. If we add or change a provider, we will update this list.</p>
+
+  <h2>What we never do</h2>
+  <ul>
+    <li>Sell or rent your data, or share it for advertising.</li>
+    <li>Use your documents to train AI models.</li>
+    <li>Submit applications, pay fees, sign or send messages on your behalf. Drafts are for you to send yourself.</li>
+    <li>Contact government portals, your employer or landlord for you.</li>
+  </ul>
+
+  <h2>Security</h2>
+  <ul>
+    <li>Data is encrypted in transit (HTTPS) and at rest.</li>
+    <li>Every table is protected so each account can reach only its own records, enforced by the database itself.</li>
+    <li>You can turn on two-step sign-in with an authenticator app. Once it is on, your data can’t be opened with your password alone.</li>
+  </ul>
+
+  <h2>How long we keep it</h2>
+  <ul>
+    <li>Your account and document details: until you delete them or your account.</li>
+    <li>Document photos sent for reading: not stored.</li>
+    <li>After you delete everything: one entry recording that the deletion happened (date and account ID, no contents) is kept as evidence. Activity records carry no document contents.</li>
+    <li>Backups kept by our database provider roll over and are removed within [BACKUP RETENTION, e.g. 7 days].</li>
+  </ul>
+
+  <h2>Your choices and rights</h2>
+  <p>Under the UAE Personal Data Protection Law (Federal Decree-Law No. 45 of 2021) and similar laws, you can ask to access, correct, move or delete your data, and to restrict or object to how we use it. In the app:</p>
+  <ul>
+    <li><strong>Correct</strong> any document detail on the Documents screen.</li>
+    <li><strong>Withdraw consent</strong> for server reading or family data at any time in Privacy settings.</li>
+    <li><strong>Delete everything</strong> with “Delete all my data” in Privacy settings.</li>
+  </ul>
+  <p>For anything else, including a copy of your data, email <a href="mailto:[CONTACT EMAIL]">[CONTACT EMAIL]</a>. We reply within 30 days. If you are not satisfied, you can complain to the UAE Data Office.</p>
+
+  <h2>Children</h2>
+  <p>Accounts are for adults (18+). A parent or sponsor may add a child’s documents to their own account; they are responsible for doing so.</p>
+
+  <h2>Changes</h2>
+  <p>If we change this policy in a way that matters, we will tell you in the app before it takes effect. The date at the top shows the current version.</p>
+
+  <h2 id="ar" lang="ar" dir="rtl">ملخص بالعربية</h2>
+  <div lang="ar" dir="rtl">
+    <p>يحفظ دفتر تفاصيل وثائقك الإماراتية (التواريخ والأرقام والأسماء) ليخبرك بما يجب تجديده وبأي ترتيب. لا تغادر صورة الوثيقة هاتفك إلا إذا فعّلت «قراءة الوثائق على خادمنا»، ولا تُحفظ الصورة بعد قراءتها. لا يقدّم دفتر أي طلب ولا يدفع ولا يوقّع ولا يرسل شيئًا نيابةً عنك. لا نبيع بياناتك ولا نستخدمها لتدريب نماذج الذكاء الاصطناعي. يمكنك حذف كل بياناتك من إعدادات الخصوصية في التطبيق. للتواصل: <span dir="ltr">[CONTACT EMAIL]</span>.</p>
+  </div>
+
+  <footer>Daftar · <a href="terms.html">Terms of use</a> · <a href="./">Open Daftar</a></footer>
+</main>
+</body>
+</html>

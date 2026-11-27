@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/services.dart';
 import '../../data/auth.dart';
+import '../../widgets/legal_links.dart';
 import 'auth_widgets.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -113,6 +114,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           onPressed: _busy ? null : _register,
           child: Text(_busy ? 'Creating…' : 'Create account'),
         ),
+        const AgreeNote(),
       ],
     );
   }

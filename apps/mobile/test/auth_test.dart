@@ -1,4 +1,5 @@
 import 'package:daftar/app/router.dart';
+import 'package:daftar/widgets/legal_links.dart';
 import 'package:daftar/features/privacy/privacy_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -144,5 +145,22 @@ void main() {
     expect(auth.password, 'a new password');
     expect(find.text('Password changed.'), findsOneWidget);
     expect(find.text('Privacy and data'), findsOneWidget);
+  });
+
+  testWidgets('register says what creating an account agrees to', (
+    tester,
+  ) async {
+    await pumpApp(tester, auth: FakeAuth(signedIn: false));
+    await tester.tap(find.text('Create an account'));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining('you agree to the Terms of use'),
+      findsOneWidget,
+    );
+  });
+
+  test('legal pages hang off the web address', () {
+    // Tests run without WEB_BASE_URL, so the phone app hides the links.
+    expect(legalUrl('privacy.html'), isNull);
   });
 }

@@ -6,6 +6,7 @@ import '../../app/theme.dart';
 import '../../data/api.dart';
 import '../../data/models.dart';
 import '../../widgets/common.dart';
+import '../../widgets/legal_links.dart';
 
 class PrivacyScreen extends StatelessWidget {
   const PrivacyScreen({super.key});
@@ -182,6 +183,7 @@ class _PrivacyBodyState extends State<_PrivacyBody> {
         onPressed: () => Services.of(context).auth.signOut(),
         child: const Text('Sign out'),
       ),
+      const LegalLinks(),
     ],
   );
 }
