@@ -46,6 +46,9 @@ abstract class DaftarApi {
     String mimeType,
   );
   Future<Plan?> getPlan();
+
+  /// Plans again now (D-035). Cheap on the server when nothing changed.
+  Future<Plan?> refreshPlan();
   Future<PlanAction> approve(String actionId);
   Future<PlanAction> reject(String actionId);
 
@@ -234,10 +237,22 @@ class HttpDaftarApi implements DaftarApi {
   }
 
   @override
+  Future<Plan?> refreshPlan() async {
+    final body = await _post('/plan/refresh');
+    return body == null ? null : Plan.fromJson(body);
+  }
+
+  @override
   Future<PlanAction> approve(String actionId) async =>
       PlanAction.fromJson(await _post('/actions/$actionId/approve'));
 
   @override
   Future<PlanAction> reject(String actionId) async =>
       PlanAction.fromJson(await _post('/actions/$actionId/reject'));
+}
+
+/// After a document is saved or confirmed: replan in the background. Never blocks or fails the
+/// screen; Home and the Watcher pick up the result.
+void refreshPlanQuietly(DaftarApi api) {
+  api.refreshPlan().then((_) {}, onError: (Object _) {});
 }

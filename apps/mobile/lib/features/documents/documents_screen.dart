@@ -75,6 +75,7 @@ class DocumentsScreen extends StatelessWidget {
     if (picked == null || !context.mounted) return;
     try {
       await services.api.confirmDocument(d.id, expiryDate: picked);
+      refreshPlanQuietly(services.api);
       await reload();
     } on ApiException catch (e) {
       if (context.mounted) showMessage(context, e.message);

@@ -173,6 +173,7 @@ void main() {
       isNull,
     ); // never guessed: saved as needing a date
     expect(find.text('Good morning, Aisha'), findsOneWidget);
+    expect(api.refreshes, 1); // the plan is rebuilt in the background (D-035)
   });
 
   group('reading on the server', () {
