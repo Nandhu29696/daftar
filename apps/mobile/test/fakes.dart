@@ -1,6 +1,9 @@
+import 'dart:async';
+
 import 'package:daftar/data/api.dart';
 import 'package:daftar/data/auth.dart';
 import 'package:daftar/data/models.dart';
+import 'package:daftar/data/push.dart';
 import 'package:flutter/foundation.dart';
 
 class FakeAuth extends ChangeNotifier implements AuthService {
@@ -246,6 +249,24 @@ class FakeApi implements DaftarApi {
   @override
   Future<void> deleteMe() async {}
 
+  final devices = <String>{};
+  int testReminders = 0;
+
+  @override
+  Future<void> registerDevice({
+    required String token,
+    required String platform,
+  }) async => devices.add(token);
+
+  @override
+  Future<void> removeDevice(String token) async => devices.remove(token);
+
+  @override
+  Future<int> deviceCount() async => devices.length;
+
+  @override
+  Future<void> sendTestReminder() async => testReminders++;
+
   @override
   Future<List<Person>> listPeople() async => people;
 
@@ -329,4 +350,30 @@ class FakeApi implements DaftarApi {
     rejected.add(actionId);
     return _set(actionId, 'rejected');
   }
+}
+
+/// A phone whose user allows (or refuses) notifications.
+class FakePush implements PushService {
+  FakePush(this.api, {this.allow = true});
+  final FakeApi api;
+  bool allow;
+  final open = StreamController<String>.broadcast();
+
+  @override
+  bool get available => true;
+  @override
+  Future<bool> isOn() async => api.devices.isNotEmpty;
+  @override
+  Future<bool> turnOn() async {
+    if (!allow) return false;
+    await api.registerDevice(token: 'phone-1', platform: 'android');
+    return true;
+  }
+
+  @override
+  Future<void> turnOff() => api.removeDevice('phone-1');
+  @override
+  Future<void> sendTest() => api.sendTestReminder();
+  @override
+  Stream<String> get whileOpen => open.stream;
 }

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:daftar/app/app.dart';
 import 'package:daftar/data/api.dart';
 import 'package:daftar/data/models.dart';
+import 'package:daftar/data/push.dart';
 import 'package:daftar/features/home/home_screen.dart';
 import 'package:daftar/widgets/common.dart';
 import 'package:flutter/material.dart';
@@ -17,6 +18,7 @@ Future<void> pumpApp(
   WidgetTester tester, {
   FakeApi? api,
   FakeAuth? auth,
+  FakePush? push,
 }) async {
   tester.view.physicalSize = const Size(390 * 3, 844 * 3);
   tester.view.devicePixelRatio = 3;
@@ -25,6 +27,7 @@ Future<void> pumpApp(
     DaftarApp(
       api: api ?? FakeApi(),
       auth: auth ?? FakeAuth(),
+      push: push ?? const NoPushService(),
       now: () => today,
     ),
   );

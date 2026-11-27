@@ -119,6 +119,13 @@ automatically.
 
 Open email links on the phone that has the app installed; the link opens the app.
 
+Push reminders (D-087, D-051), Android only for now:
+    app\apps\mobile\android\app\google-services.json   (from Firebase console, git-ignored)
+    api\secrets\firebase-service-account.json          (Firebase -> Service accounts, git-ignored)
+On the phone: Privacy -> Renewal reminders -> allow notifications -> "Send a test reminder".
+The phone must reach the API (adb reverse tcp:8000 tcp:8000). deploy.sh copies the key to
+the VPS. Messages never show document numbers or names (they appear on the lock screen).
+
 Google sign-in (D-047): follow docs/GOOGLE_SIGN_IN.md (Google Cloud clients, Supabase Google
 provider, then GOOGLE_WEB_CLIENT_ID in env/local.json and env/uat.json). Without it the
 "Continue with Google" button stays hidden.

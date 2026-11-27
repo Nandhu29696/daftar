@@ -48,6 +48,15 @@ abstract class DaftarApi {
   Future<Plan?> getPlan();
   Future<PlanAction> approve(String actionId);
   Future<PlanAction> reject(String actionId);
+
+  // Push reminders (D-087).
+  Future<void> registerDevice({
+    required String token,
+    required String platform,
+  });
+  Future<void> removeDevice(String token);
+  Future<int> deviceCount();
+  Future<void> sendTestReminder();
 }
 
 class HttpDaftarApi implements DaftarApi {
@@ -110,6 +119,33 @@ class HttpDaftarApi implements DaftarApi {
 
   @override
   Future<Me> getMe() async => Me.fromJson(await _get('/me'));
+
+  @override
+  Future<void> registerDevice({
+    required String token,
+    required String platform,
+  }) => _send(
+    _client.put(
+      _uri('/devices'),
+      headers: _headers,
+      body: jsonEncode({'token': token, 'platform': platform}),
+    ),
+  );
+
+  @override
+  Future<void> removeDevice(String token) => _send(
+    _client.delete(
+      _uri('/devices/${Uri.encodeComponent(token)}'),
+      headers: _headers,
+    ),
+  );
+
+  @override
+  Future<int> deviceCount() async =>
+      ((await _get('/devices')) as Map)['count'] as int;
+
+  @override
+  Future<void> sendTestReminder() => _post('/devices/test');
 
   @override
   Future<Me> updateMe({
