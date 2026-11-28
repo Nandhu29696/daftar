@@ -50,3 +50,6 @@ app.*.map.json
 # Environment files are local to each machine; templates are committed.
 env/*.json
 !env/*.example.json
+
+# Gradle reports written under android/build (not app output)
+/android/build/
