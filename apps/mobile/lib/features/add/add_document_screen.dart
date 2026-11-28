@@ -88,9 +88,11 @@ class _AddDocumentScreenState extends State<AddDocumentScreen> {
   void _showResult(ReadResult result) {
     final doc = result.document;
     refreshPlanQuietly(Services.of(context).api);
-    final warning = result.suspiciousText
-        ? ' It had text telling Daftar what to do, which was ignored.'
-        : '';
+    final warning = [
+      if (result.ownerMismatch) " The name on it doesn't match this person: check it's the right person's document.",
+      if (result.suspiciousText)
+        ' It had text telling Daftar what to do, which was ignored.',
+    ].join();
     if (doc.needsConfirmation) {
       if (warning.isNotEmpty) showMessage(context, warning.trim());
       context.go('/documents/confirm', extra: (document: doc, person: null));

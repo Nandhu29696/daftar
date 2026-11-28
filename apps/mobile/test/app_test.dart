@@ -275,6 +275,30 @@ void main() {
       );
     });
 
+    testWidgets("someone else's card is saved with a warning (D-060)", (
+      tester,
+    ) async {
+      final api = FakeApi()
+        ..readResult = ReadResult(
+          document: Document(
+            id: 'd9',
+            personId: 'p1',
+            type: DocType.emiratesId,
+            status: 'confirmed',
+            expiryDate: DateTime(2027, 1, 20),
+            issueDate: DateTime(2024, 1, 21),
+            needsConfirming: const [],
+          ),
+          suspiciousText: false,
+          ownerMismatch: true,
+        );
+      await takePhotoOnServer(tester, api);
+      expect(
+        find.textContaining("The name on it doesn't match this person"),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('an unreadable photo asks for a retake and stays put', (
       tester,
     ) async {

@@ -325,16 +325,24 @@ class AskReply {
 
 /// What server reading found (POST /documents/read).
 class ReadResult {
-  const ReadResult({required this.document, required this.suspiciousText});
+  const ReadResult({
+    required this.document,
+    required this.suspiciousText,
+    this.ownerMismatch = false,
+  });
 
   final Document document;
 
   /// The document had text aimed at an AI. Daftar ignored it.
   final bool suspiciousText;
 
+  /// D-060: the name on it doesn't match the person it was added to.
+  final bool ownerMismatch;
+
   factory ReadResult.fromJson(Map<String, dynamic> j) => ReadResult(
     document: Document.fromJson(j['document'] as Map<String, dynamic>),
     suspiciousText: j['suspicious_text'] as bool? ?? false,
+    ownerMismatch: j['owner_mismatch'] as bool? ?? false,
   );
 }
 
