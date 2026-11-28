@@ -472,3 +472,86 @@ class DocumentDraft {
 String _iso(DateTime d) =>
     '${d.year.toString().padLeft(4, '0')}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
 String isoDate(DateTime d) => _iso(d);
+
+/// E-022: one day of weather (Open-Meteo, via the API).
+class DayWeather {
+  const DayWeather({
+    required this.date,
+    required this.condition,
+    required this.icon,
+    this.high,
+    this.low,
+    this.rainChance,
+    this.uv,
+  });
+
+  final DateTime date;
+  final String condition;
+  final String icon; // clear, partly, cloudy, fog, rain, snow, storm
+  final int? high;
+  final int? low;
+  final int? rainChance;
+  final double? uv;
+
+  factory DayWeather.fromJson(Map<String, dynamic> j) => DayWeather(
+    date: DateTime.parse(j['date'] as String),
+    condition: j['condition'] as String,
+    icon: j['icon'] as String,
+    high: (j['temp_max_c'] as num?)?.round(),
+    low: (j['temp_min_c'] as num?)?.round(),
+    rainChance: (j['rain_chance_pct'] as num?)?.round(),
+    uv: (j['uv_index_max'] as num?)?.toDouble(),
+  );
+}
+
+/// E-022: weather now and the next days, for Home.
+class WeatherReport {
+  const WeatherReport({
+    required this.place,
+    required this.located,
+    required this.temperature,
+    required this.feelsLike,
+    required this.condition,
+    required this.icon,
+    required this.isDay,
+    required this.humidity,
+    required this.wind,
+    required this.days,
+    required this.advice,
+  });
+
+  /// A UAE city near the phone, or null ("Your location").
+  final String? place;
+  final bool located;
+  final int temperature;
+  final int feelsLike;
+  final String condition;
+  final String icon;
+  final bool isDay;
+  final int? humidity;
+  final int wind;
+  final List<DayWeather> days;
+  final List<String> advice;
+
+  DayWeather? get today => days.isEmpty ? null : days.first;
+
+  factory WeatherReport.fromJson(Map<String, dynamic> j) {
+    final c = j['current'] as Map<String, dynamic>;
+    return WeatherReport(
+      place: j['place'] as String?,
+      located: j['located'] as bool? ?? false,
+      temperature: (c['temperature_c'] as num).round(),
+      feelsLike: (c['feels_like_c'] as num).round(),
+      condition: c['condition'] as String,
+      icon: c['icon'] as String,
+      isDay: c['is_day'] as bool? ?? true,
+      humidity: (c['humidity_pct'] as num?)?.round(),
+      wind: (c['wind_kmh'] as num? ?? 0).round(),
+      days: [
+        for (final d in j['days'] as List? ?? const [])
+          DayWeather.fromJson(d as Map<String, dynamic>),
+      ],
+      advice: [for (final a in j['advice'] as List? ?? const []) a as String],
+    );
+  }
+}

@@ -2,6 +2,8 @@
     <uses-permission android:name="android.permission.INTERNET"/>
     <!-- Renewal reminders (D-051); Android 13+ asks the user first. -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <!-- E-022: weather on Home. Coarse only (about 1 km is all the weather needs). -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
     <application
         android:label="Daftar"
         android:name="${applicationName}"
