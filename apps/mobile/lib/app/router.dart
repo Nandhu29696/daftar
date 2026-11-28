@@ -144,62 +144,69 @@ class _TabShell extends StatelessWidget {
       shell.currentIndex >= _gap ? shell.currentIndex + 1 : shell.currentIndex;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      title: shell.currentIndex == 0
-          ? const BrandTitle()
-          : Text(_titles[shell.currentIndex]),
-    ),
-    body: shell,
-    floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
-    floatingActionButton: Padding(
-      padding: const EdgeInsets.only(top: 18),
-      child: FloatingActionButton(
-        tooltip: tr('Add a document'),
-        onPressed: () => context.push('/add'),
-        child: const Icon(Icons.add, size: 28),
+  Widget build(BuildContext context) {
+    // The tab labels are plain strings: rebuild them when the language changes.
+    Localizations.maybeLocaleOf(context);
+    return Scaffold(
+      appBar: AppBar(
+        title: shell.currentIndex == 0
+            ? const BrandTitle()
+            : Text(_titles[shell.currentIndex]),
       ),
-    ),
-    bottomNavigationBar: DecoratedBox(
-      decoration: const BoxDecoration(
-        border: Border(top: BorderSide(color: Palette.line)),
+      body: shell,
+      floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.only(top: 18),
+        child: FloatingActionButton(
+          tooltip: tr('Add a document'),
+          onPressed: () => context.push('/add'),
+          child: const Icon(Icons.add, size: 28),
+        ),
       ),
-      child: NavigationBar(
-        selectedIndex: _barIndex,
-        onDestinationSelected: (i) {
-          if (i == _gap) return;
-          final branch = i > _gap ? i - 1 : i;
-          shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
-        },
-        destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.home_outlined),
-            selectedIcon: const Icon(Icons.home),
-            label: tr('Home'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.description_outlined),
-            selectedIcon: const Icon(Icons.description),
-            label: tr('Documents'),
-          ),
-          // Room for the + button.
-          const NavigationDestination(
-            enabled: false,
-            icon: SizedBox.shrink(),
-            label: '',
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.people_outline),
-            selectedIcon: const Icon(Icons.people),
-            label: tr('Family'),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.shield_outlined),
-            selectedIcon: const Icon(Icons.shield),
-            label: tr('Privacy'),
-          ),
-        ],
+      bottomNavigationBar: DecoratedBox(
+        decoration: const BoxDecoration(
+          border: Border(top: BorderSide(color: Palette.line)),
+        ),
+        child: NavigationBar(
+          selectedIndex: _barIndex,
+          onDestinationSelected: (i) {
+            if (i == _gap) return;
+            final branch = i > _gap ? i - 1 : i;
+            shell.goBranch(
+              branch,
+              initialLocation: branch == shell.currentIndex,
+            );
+          },
+          destinations: [
+            NavigationDestination(
+              icon: const Icon(Icons.home_outlined),
+              selectedIcon: const Icon(Icons.home),
+              label: tr('Home'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.description_outlined),
+              selectedIcon: const Icon(Icons.description),
+              label: tr('Documents'),
+            ),
+            // Room for the + button.
+            const NavigationDestination(
+              enabled: false,
+              icon: SizedBox.shrink(),
+              label: '',
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.people_outline),
+              selectedIcon: const Icon(Icons.people),
+              label: tr('Family'),
+            ),
+            NavigationDestination(
+              icon: const Icon(Icons.shield_outlined),
+              selectedIcon: const Icon(Icons.shield),
+              label: tr('Privacy'),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

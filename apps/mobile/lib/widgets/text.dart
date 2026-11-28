@@ -24,12 +24,17 @@ class Text extends StatelessWidget {
   final bool? softWrap;
 
   @override
-  Widget build(BuildContext context) => m.Text(
-    tr(data),
-    style: style,
-    textAlign: textAlign,
-    maxLines: maxLines,
-    overflow: overflow,
-    softWrap: softWrap,
-  );
+  Widget build(BuildContext context) {
+    // Depend on the locale, so text on screens that stay alive (the tabs) is redrawn in the
+    // new language when the user switches it, not only text drawn afterwards.
+    Localizations.maybeLocaleOf(context);
+    return m.Text(
+      tr(data),
+      style: style,
+      textAlign: textAlign,
+      maxLines: maxLines,
+      overflow: overflow,
+      softWrap: softWrap,
+    );
+  }
 }
