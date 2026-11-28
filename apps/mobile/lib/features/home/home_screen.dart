@@ -98,6 +98,14 @@ class _HomeBody extends StatelessWidget {
           label: const Text('Ask Daftar about your documents'),
           onPressed: () => context.push('/ask'),
         ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const Key('open-trip'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+          icon: const Icon(Icons.flight_takeoff),
+          label: const Text('Travelling soon? Check your trip'),
+          onPressed: () => context.push('/trip'),
+        ),
         const SizedBox(height: 22),
         if (data.documents.isEmpty)
           const _EmptyDocuments()
