@@ -1,7 +1,8 @@
 # Daftar: phase-wise plan
 
-From kick-off on 25 Nov 2026 to submission on 2 Jan 2027 (deadline 4 Jan), then running the judge
-environment until the Grand Finale on 6 May 2027.
+From kick-off on 25 Nov 2026 to submission on **Friday 4 Dec 2026** (re-planned 28 Nov; the
+competition deadline is 4 Jan 2027), then running the judge environment until the Grand Finale
+on 6 May 2027.
 
 - Spec and Agent Card: [Daftar.md](../Daftar.md)
 - Repo, CI and database detail: [PLAN.md](PLAN.md)
@@ -14,18 +15,31 @@ environment until the Grand Finale on 6 May 2027.
 |---|---|---|---|---|
 | 1 | Requirements | 25 – 26 Nov (survey and interviews collect until 1 Dec) | S0 | Survey and interviews launched · 40 test cases written · rules evidence recorded |
 | 2 | Design & foundations | 25 – 26 Nov | S0 | Local checks green · schema and RLS tests pass on a real database · prompts and hosts decided |
-| 3 | Build: core slice | 27 Nov – 6 Dec | S1 | Judge web link live (target 6 Dec, latest 8 Dec) |
-| 4 | Build: widen | 7 – 14 Dec | S2 | Photo → approved calendar event on staging, with every "when unsure" path |
-| 5 | Test & pilot | 15 – 21 Dec | S3 | Results table with real numbers · 10 pilot users done |
-| 6 | Mobile & pitch | 22 – 28 Dec | S4 | Android build · 12 slides drafted |
-| 7 | Release | 29 Dec – 2 Jan | S5 | `v1.0` frozen 30 Dec · submitted 2 Jan |
-| 8 | Operate | Jan – May 2027 | — | Judge link live until 6 May 2027 |
+| 3 | Build: core slice | 27 – 30 Nov | S1 | Everything built is closed out (phone checks done) · judge web link live 30 Nov |
+| 4 | Build: widen | 27 – 30 Nov | S1 | Photo → approved calendar event on UAT, every "when unsure" path (met 28 Nov) |
+| 5 | Test & pilot | 29 Nov – 2 Dec | S1–S2 | Results table with real numbers (29 Nov) · 5-user pilot and one fix round (1–2 Dec) |
+| 6 | Mobile & pitch | 1 – 3 Dec | S2–S3 | Android APK on a clean phone · 12 slides |
+| 7 | Release | 2 – 4 Dec | S2–Submit | `v1.0` frozen evening of 2 Dec · videos and judges' note 3 Dec · **submitted Fri 4 Dec** |
+| 8 | Operate | Dec 2026 – May 2027 | — | Judge link live until 6 May 2027 · post-submission items |
 
-**Re-planned 25 Nov:** Phases 1 and 2 were compressed into two days (25–26 Nov) so that
-building starts on 27 Nov, five days early. Only the survey and interviews keep running until
-1 Dec, because they wait on other people. Later milestones keep their dates, so the time gained
-becomes buffer. From phase 3 on, each phase is one sprint: plan at the start, then a demo and a
-full test run at the end.
+**Re-planned 28 Nov: submit Friday 4 Dec 2026** (was 2 Jan 2027). Building ran ahead of plan:
+by 28 Nov phases 3 and 4 are built and merged, and most of phase 6's features too (family view,
+Arabic UI, permissions, trip check, fees, form packs, appointments). The six days left are:
+
+| Sprint | Days | Focus |
+|---|---|---|
+| S1 | Sat 28 – Mon 30 Nov | Close out what is built: D-060 results table, phone checks on every In review item, judge web link live (needs the DNS record) |
+| S2 | Tue 1 – Wed 2 Dec | 5-user pilot, one fix-and-retest round, survey closes 1 Dec, 3 interviews · freeze `v1.0` on the evening of 2 Dec |
+| S3 | Thu 3 Dec | Deck, demo and pitch videos, judges' note, Agent Card [Built] / [Planned] |
+| Submit | Fri 4 Dec | Links checked in a private window, then submit |
+
+**Moved to after submission** (not started and too large for six days; each can still be
+dropped): D-033 LangGraph (approval is already enforced by the database), D-056 Falcon-H1-Arabic
+(no hosted API), D-070 APK build in CI (GitHub Actions is off; the APK is built and checked
+locally), D-071 encrypted local store, D-072 on-device reader, D-073 iOS via Codemagic.
+
+Previous re-plan (25 Nov): phases 1 and 2 were compressed into 25–26 Nov so building started 27
+Nov.
 
 ```mermaid
 gantt
@@ -33,19 +47,19 @@ gantt
     axisFormat %d %b
     section Plan
     1 Requirements           :p1, 2026-11-25, 2026-11-27
-    Survey and interviews    :p1b, 2026-11-25, 2026-12-02
+    Survey and interviews    :p1b, 2026-11-25, 2026-12-03
     2 Design & foundations   :p2, 2026-11-25, 2026-11-27
     section Build
-    3 Core slice             :p3, 2026-11-27, 2026-12-07
-    Judge link live          :milestone, 2026-12-06, 0d
-    4 Widen                  :p4, 2026-12-07, 2026-12-15
+    3-4 Core slice + widen   :p3, 2026-11-27, 2026-12-01
+    Judge link live          :milestone, 2026-11-30, 0d
     section Prove
-    5 Test & pilot           :p5, 2026-12-15, 2026-12-22
-    6 Mobile & pitch         :p6, 2026-12-22, 2026-12-29
+    5 Results table          :p5a, 2026-11-28, 2026-11-30
+    5 Pilot + fix round      :p5b, 2026-12-01, 2026-12-03
+    6 APK + deck             :p6, 2026-12-01, 2026-12-04
     section Ship
-    7 Release                :p7, 2026-12-29, 2027-01-03
-    Freeze v1.0              :milestone, 2026-12-30, 0d
-    Submit                   :milestone, 2027-01-02, 0d
+    7 Videos + judges' note  :p7, 2026-12-03, 2026-12-04
+    Freeze v1.0              :milestone, 2026-12-02, 0d
+    Submit                   :milestone, 2026-12-04, 0d
 ```
 
 ---
@@ -90,7 +104,7 @@ except launching the survey and interviews, which needs you (about 15 minutes).
 **Risk:** time lost comparing hosting options. Limit D-026 to one hour per decision; any choice
 can be changed after submission.
 
-## Phase 3 · Build: core slice (27 Nov – 6 Dec)
+## Phase 3 · Build: core slice (27 – 30 Nov)
 
 **Goal:** one thin path through every layer: a photo goes in, a plan comes out, the user approves
 it, and a calendar event is created.
@@ -98,10 +112,10 @@ it, and a calendar event is created.
 | Area | IDs |
 |---|---|
 | Backend | D-030 FastAPI auth + consent check · D-037 Langfuse tracing with redaction and AED cost |
-| Agents | D-031 model gateway · D-032 Reader · D-033 LangGraph with approval interrupts · D-034 80% confidence gate · D-035 Planner · D-036 Doer |
+| Agents | D-031 model gateway · D-032 Reader · D-034 80% confidence gate · D-035 Planner · D-036 Doer (D-033 LangGraph moved after submission) |
 | App | D-040 shell and upload · D-041 plan screen (approve / edit / reject) · D-042 confirm-date screen |
 | Infra | D-045 backend on staging · D-046 Flutter Web hosted |
-| **Milestone** | **D-049 judge web link live with test login and sample documents (target 6 Dec, latest 8 Dec)** |
+| **Milestone** | **D-049 judge web link live with test login and sample documents (30 Nov; needs the DNS A record for app.daftar.sugas-aitech.in)** |
 
 **Exit gate:** a judge can log in on the web link, upload a sample Emirates ID and visa, approve
 the plan, and download the calendar event.
@@ -109,7 +123,7 @@ the plan, and download the calendar event.
 **Risk:** vision-model extraction is slow or inaccurate. Ship the slice with the English Emirates ID
 first and add the other three types in phase 4.
 
-## Phase 4 · Build: widen (7 – 14 Dec)
+## Phase 4 · Build: widen (27 – 30 Nov; built by 28 Nov)
 
 **Goal:** all four document types, the daily Watcher, and every "when unsure or it fails" path
 from the Agent Card.
@@ -119,63 +133,61 @@ from the Agent Card.
 | Watcher | D-050 daily check within 60 days · D-051 push notifications |
 | When unsure | D-052 unknown type → Other · D-053 conflicting documents · D-054 out-of-scope decline |
 | Safety | D-055 prompt-injection defence for text inside documents |
-| Arabic | D-056 Falcon-H1-Arabic + PaddleOCR fallback · D-058 Arabic UI and RTL |
+| Arabic | D-058 Arabic UI and RTL (D-056 Falcon moved after submission) |
 | Data | D-016 one-tap delete (DB function already written) |
 | Enhancement | E-002 draft email to landlord, insurer or HR |
 | CI | D-057 staging smoke test with one sample document |
-| **Milestone** | **D-059 photo → approved calendar event on staging, all paths tested (14 Dec)** |
+| **Milestone** | **D-059 photo → approved calendar event on UAT, all paths tested (met 28 Nov)** |
 
 **Exit gate:** Definition of Done met for every item above; Agent Card checklist items 1–6 marked
 **[Built]**.
 
-## Phase 5 · Test & pilot (15 – 21 Dec)
+## Phase 5 · Test & pilot (29 Nov – 2 Dec)
 
 **Goal:** real numbers for the deck.
 
 | ID | Deliverable |
 |---|---|
-| D-060 | 40 golden cases run at temperature 0; field accuracy and plan-order accuracy recorded; `eval/baseline.json` raised to match |
+| D-060 | 41 golden cases through the whole pipeline at temperature 0; field, plan-order and behaviour accuracy recorded; `eval/baseline.json` raised to match (29 Nov) |
 | D-061 | Safety suite: out-of-scope requests, unclear inputs, injection hidden in documents |
 | D-064 | Seconds and AED per task from Langfuse (feeds Slide 6 and the pricing) |
-| D-062 | 10-user pilot: task completion, time taken, what confused them |
-| D-063 | One fix-and-retest round |
+| D-062 | 5-user pilot on 1 Dec (cut from 10 for time): task completion, time taken, what confused them |
+| D-063 | One fix-and-retest round (2 Dec) |
 
 **Exit gate:** results table filled with measured numbers; no open P0 bugs.
 
-**Risk:** pilot users drop out. Recruit 14 so that 10 finish.
+**Risk:** pilot users drop out. Recruit 7 so that 5 finish; testers can use the APK or the web link.
 
-## Phase 6 · Mobile & pitch (22 – 28 Dec)
+## Phase 6 · Mobile & pitch (1 – 3 Dec)
 
 **Goal:** show it on a phone, and tell the story.
 
 | ID | Deliverable |
 |---|---|
-| D-070 | Android APK built in CI |
-| D-071, D-072 | Encrypted local store; on-device reading on Android (falls back to the server, with consent) |
-| E-001 | Family profiles (the schema already supports them) |
-| D-073 | iOS via Codemagic → TestFlight (P2: if there is no Mac, judges use the web link) |
-| D-074 | 12-slide deck drafted from phase 5 numbers |
+| — | Android APK built locally from `v1.0` and installed on a clean phone (D-070 CI build moved after submission) |
+| E-001 | Family profiles: done 28 Nov |
+| D-074 | 12-slide deck: draft 2 Dec from phase 5 numbers, final 3 Dec |
+| Moved after submission | D-071 encrypted local store · D-072 on-device reader · D-073 iOS |
 
 **Exit gate:** APK installs on a clean phone; deck drafted.
 
-**Risk:** the on-device model is too slow. Keep the server path; present on-device as an
-Android-only feature.
+**Risk:** no time to polish the deck. Draft it on 2 Dec while the pilot runs.
 
-## Phase 7 · Release (29 Dec – 2 Jan)
+## Phase 7 · Release (2 – 4 Dec)
 
 **Goal:** a frozen, working submission, checked as a stranger would see it.
 
 | ID | Deliverable |
 |---|---|
-| D-080 | Tag `v1.0` on 30 Dec; pin model versions in the judge environment. Critical fixes only after this |
-| D-081, D-082 | Demo video and pitch video, both unlisted |
-| D-083 | Judges' test note; every link opened in a private window |
-| D-084 | Agent Card [Built] / [Planned] labels updated; every [To validate] replaced |
-| **D-090** | **Submit on 2 Jan, two days before the deadline** |
+| D-080 | Tag `v1.0` on the evening of 2 Dec; pin model versions in the judge environment. Critical fixes only after this |
+| D-081, D-082 | Demo video and pitch video, both unlisted (3 Dec) |
+| D-083 | Judges' test note; every link opened in a private window (3 Dec) |
+| D-084 | Agent Card [Built] / [Planned] labels updated; every [To validate] replaced (3 Dec) |
+| **D-090** | **Submit on Friday 4 Dec** |
 
 **Exit gate:** submission confirmation received.
 
-## Phase 8 · Operate (Jan – May 2027)
+## Phase 8 · Operate (Dec 2026 – May 2027)
 
 **Goal:** the judge link keeps working through semi-finals (end of January, pitches in March) and
 the Grand Finale (6 May).
@@ -186,6 +198,7 @@ the Grand Finale (6 May).
 | E-009 | Validate Family and Employer pricing |
 | E-006 | Employer plan: HR/PRO view of staff documents |
 | E-007 | Rules admin screen and alerts when an official source changes |
+| D-033, D-056, D-070, D-071, D-072, D-073 | Moved here on 28 Nov (see the re-plan above) |
 
 Changes to the judge environment go to staging first and reach judges only as critical fixes.
 

@@ -1,7 +1,7 @@
 # Daftar — Personal AI Agent for UAE Life Admin
 
 **Category:** Best Personal AI Agent · Create AI Agents Championship 2026
-**Submission deadline:** 4 January 2027 (target: submit 2 January)
+**Submission deadline:** 4 January 2027 (target: submit **Friday 4 December 2026**, re-planned 28 Nov)
 **Status labels:** **[Built]** works today · **[Planned]** on the roadmap · **[To validate]** replace with your own survey, interview or test result before submitting
 
 > Daftar reads a UAE resident's documents, works out what must be renewed and in what order, and acts on it once the user approves.
@@ -196,12 +196,11 @@ Judges' web version: same server path, labelled sample documents, no on-device s
 ### Timeline
 | Dates | Work | Done when |
 |---|---|---|
-| 25 Nov – 1 Dec | Monorepo, CI, database · survey, interviews, test cases | 30 survey responses, CI green |
-| 2 – 14 Dec | Core workflow · judge web link live by 8 Dec | Photo → approved calendar event |
-| 15 – 21 Dec | 40 tests, fixes, retests · 10-user pilot | Results table with real numbers |
-| 22 – 28 Dec | Android + iOS builds, on-device mode, deck | 12 slides drafted |
-| 29 Dec – 1 Jan | Demo + pitch videos · freeze `v1.0` on 30 Dec | Links checked in a private window |
-| **2 Jan 2027** | **Submit** | Two days before the deadline |
+| 25 – 26 Nov | Monorepo, CI, database · survey, interviews, test cases | CI green, 40 test cases |
+| 27 – 30 Nov | Core workflow and widening (built by 28 Nov) · results table · judge web link live 30 Nov | Photo → approved calendar event on UAT |
+| 1 – 2 Dec | 5-user pilot, one fix round · survey closes · freeze `v1.0` evening of 2 Dec | Results table with real numbers |
+| 3 Dec | Deck, demo + pitch videos, judges' note, Agent Card labels | Links checked in a private window |
+| **Fri 4 Dec 2026** | **Submit** | A month before the 4 Jan deadline |
 
 After submission: semi-finalists end of January · semi-final pitches March · Grand Finale 6 May 2027.
 
