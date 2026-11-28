@@ -44,6 +44,41 @@ final List<(RegExp, String Function(RegExpMatch))> _patterns = [
 ];
 
 const _ar = <String, String>{
+  // E-024 clearer UI
+  'How Daftar works': 'كيف يعمل دفتر',
+  'Add your documents': 'أضف مستنداتك',
+  'Photograph your Emirates ID, visa, passport, tenancy contract or insurance card. Daftar reads the dates and asks you when it isn’t sure.': 'صوّر الهوية الإماراتية أو التأشيرة أو جواز السفر أو عقد الإيجار أو بطاقة التأمين. يقرأ دفتر التواريخ ويسألك حين لا يكون متأكدًا.',
+  'Get a plan in the right order': 'احصل على خطة بالترتيب الصحيح',
+  'Daftar orders your renewals by the official rules (for example, the visa before the Emirates ID) and reminds you before each deadline. Planning a trip? It checks your documents and the weather there.': 'يرتّب دفتر تجديداتك وفق القواعد الرسمية (مثلًا التأشيرة قبل الهوية الإماراتية) ويذكّرك قبل كل موعد. تخطط لرحلة؟ يتحقق من مستنداتك والطقس هناك.',
+  'You stay in control': 'القرار بيدك',
+  'Nothing is added to your calendar, sent or shared until you approve it. Daftar never pays, signs or applies for anything: you do that on the official sites.': 'لا يُضاف شيء إلى تقويمك ولا يُرسل ولا يُشارك قبل موافقتك. دفتر لا يدفع ولا يوقّع ولا يقدّم أي طلب: أنت تفعل ذلك في المواقع الرسمية.',
+  'Skip': 'تخطَّ',
+  'Next': 'التالي',
+  'Get started': 'ابدأ',
+  'Renew or check these soon.': 'جدّد هذه أو تحقق منها قريبًا.',
+  'Nothing to do for these yet.': 'لا شيء مطلوب لهذه بعد.',
+  'Daftar orders renewals by the official rules.':
+      'يرتّب دفتر التجديدات وفق القواعد الرسمية.',
+  'Nothing happens until you approve it.': 'لا يحدث شيء قبل موافقتك.',
+  'How this plan works': 'كيف تعمل هذه الخطة',
+  'The steps are in the order the official rules require. Do step 1 first.':
+      'الخطوات مرتبة كما تتطلب القواعد الرسمية. ابدأ بالخطوة 1.',
+  'Each step has small actions. Approve the ones you want, edit or reject the rest.':
+      'لكل خطوة إجراءات صغيرة. وافق على ما تريد، وعدّل الباقي أو ارفضه.',
+  'decided': 'تم البتّ',
+  'If you approve: a calendar entry reminds you to book the appointment.':
+      'إن وافقت: يذكّرك موعد في التقويم بحجز الموعد.',
+  'If you approve: this date goes into your calendar.':
+      'إن وافقت: يُضاف هذا التاريخ إلى تقويمك.',
+  'If you approve: Daftar reminds you on this date.':
+      'إن وافقت: يذكّرك دفتر في هذا التاريخ.',
+  'If you approve: you get this checklist to tick off.':
+      'إن وافقت: تحصل على قائمة التحقق هذه لتعلّم عليها.',
+  'If you approve: you get this message to copy and send yourself.':
+      'إن وافقت: تحصل على هذه الرسالة لتنسخها وترسلها بنفسك.',
+  'If you approve: Daftar adds this to your plan.':
+      'إن وافقت: يضيف دفتر هذا إلى خطتك.',
+  'Calendar entry': 'موعد في التقويم',
   // E-023 trips
   'Trips': 'الرحلات',
   'Trip': 'رحلة',
@@ -289,7 +324,6 @@ const _ar = <String, String>{
   'Keep this one': 'احتفظ بهذه',
   'Kept. Your plan is being updated.': 'تم الحفظ. يجري تحديث خطتك.',
   // Plan
-  'Nothing happens until you approve it.': 'لا يحدث شيء حتى توافق عليه.',
   'Nothing is added to your calendar or sent until you approve it.':
       'لا يُضاف شيء إلى تقويمك ولا يُرسل حتى توافق عليه.',
   'Daftar never submits, pays or signs anything. You apply through ICP or GDRFA yourself.': 'دفتر لا يقدّم ولا يدفع ولا يوقّع أي شيء. أنت من يتقدّم بالطلب عبر الهيئة الاتحادية للهوية أو إقامة دبي.',

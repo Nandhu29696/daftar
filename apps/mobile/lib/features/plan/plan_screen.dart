@@ -90,16 +90,30 @@ class _PlanBodyState extends State<_PlanBody> {
             style: const TextStyle(fontSize: 17, height: 1.4),
           ),
         const SizedBox(height: 12),
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Palette.primarySoft,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: const Text(
-            'Nothing is added to your calendar or sent until you approve it.',
-            style: TextStyle(color: Palette.primary, fontSize: 15),
-          ),
+        const _HowThisPlanWorks(),
+        const SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(4),
+                child: LinearProgressIndicator(
+                  key: const Key('plan-progress'),
+                  value: _actions.isEmpty
+                      ? 1
+                      : (_actions.length - pending) / _actions.length,
+                  minHeight: 8,
+                  backgroundColor: Palette.line,
+                  color: Palette.green,
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+            Text(
+              '${_actions.length - pending}/${_actions.length} ${tr('decided')}',
+              style: const TextStyle(fontSize: 13, color: Palette.muted),
+            ),
+          ],
         ),
         const SizedBox(height: 16),
         for (final n in ordered) ...[
@@ -136,6 +150,80 @@ class _PlanBodyState extends State<_PlanBody> {
       ],
     );
   }
+}
+
+/// The plan in three lines: order from the rules, approve what you want, what approving does.
+class _HowThisPlanWorks extends StatelessWidget {
+  const _HowThisPlanWorks();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: Palette.primarySoft,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: const Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'How this plan works',
+          style: TextStyle(
+            color: Palette.primary,
+            fontWeight: FontWeight.w700,
+            fontSize: 15,
+          ),
+        ),
+        SizedBox(height: 6),
+        _HowLine(
+          '1',
+          'The steps are in the order the official rules require. Do step 1 first.',
+        ),
+        _HowLine(
+          '2',
+          'Each step has small actions. Approve the ones you want, edit or reject the rest.',
+        ),
+        _HowLine(
+          '3',
+          'Nothing is added to your calendar or sent until you approve it.',
+        ),
+      ],
+    ),
+  );
+}
+
+class _HowLine extends StatelessWidget {
+  const _HowLine(this.n, this.text);
+  final String n;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 4),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '$n.',
+          style: const TextStyle(
+            color: Palette.primary,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              color: Palette.primary,
+              fontSize: 14,
+              height: 1.35,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// "1  Renew your residence visa" with why it comes in this order.
@@ -239,8 +327,21 @@ class _ActionCard extends StatelessWidget {
   final VoidCallback onReject;
   final ValueChanged<PlanAction> onUpdated;
 
+  /// What approving this action does, in plain words (E-024).
+  static String whatApprovingDoes(PlanAction a) => a.appointment != null
+      ? 'If you approve: a calendar entry reminds you to book the appointment.'
+      : switch (a.kind) {
+          'calendar_event' =>
+            'If you approve: this date goes into your calendar.',
+          'reminder' => 'If you approve: Daftar reminds you on this date.',
+          'checklist' => 'If you approve: you get this checklist to tick off.',
+          'draft_message' =>
+            'If you approve: you get this message to copy and send yourself.',
+          _ => 'If you approve: Daftar adds this to your plan.',
+        };
+
   static const _kindLabel = {
-    'calendar_event': 'Calendar',
+    'calendar_event': 'Calendar entry',
     'reminder': 'Reminder',
     'checklist': 'Checklist',
     'draft_message': 'Message draft',
@@ -390,7 +491,18 @@ class _ActionCard extends StatelessWidget {
             if (action.isApproved || action.isDone)
               _DoIt(action: action, onUpdated: onUpdated),
             if (action.isProposed) ...[
-              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsetsDirectional.only(start: 32, top: 8),
+                child: Text(
+                  whatApprovingDoes(action),
+                  style: const TextStyle(
+                    color: Palette.primary,
+                    fontSize: 13,
+                    height: 1.35,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 10),
               Row(
                 children: [
                   Expanded(

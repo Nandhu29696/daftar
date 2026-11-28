@@ -7,6 +7,7 @@ import 'package:daftar/data/push.dart';
 import 'package:daftar/features/home/home_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image_picker_platform_interface/image_picker_platform_interface.dart';
 
 import 'fakes.dart';
@@ -19,7 +20,9 @@ Future<void> pumpApp(
   FakeAuth? auth,
   FakePush? push,
   FakeLocation? location,
+  bool guideSeen = true,
 }) async {
+  SharedPreferences.setMockInitialValues({'guide_seen_v1': guideSeen});
   tester.view.physicalSize = const Size(390 * 3, 844 * 3);
   tester.view.devicePixelRatio = 3;
   addTearDown(tester.view.reset);
@@ -122,14 +125,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(api.approved, ['a1']);
     expect(find.text('Approved'), findsOneWidget);
-    expect(
-      find.text('1 of 2 actions still need your decision.'),
-      findsOneWidget,
-    );
+    expect(find.text('1/2 decided'), findsOneWidget); // progress at the top
 
+    await tester.scrollUntilVisible(find.text('Reject'), 100);
+    await tester.ensureVisible(find.text('Reject'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Reject'));
     await tester.pumpAndSettle();
     expect(api.rejected, ['a2']);
+    await tester.scrollUntilVisible(find.text('All actions decided.'), 200);
     expect(find.text('All actions decided.'), findsOneWidget);
   });
 

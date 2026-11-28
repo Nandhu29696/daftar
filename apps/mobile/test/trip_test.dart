@@ -123,7 +123,9 @@ void main() {
     );
     expect(find.text('London'), findsOneWidget);
     expect(find.text("Don't travel yet"), findsOneWidget);
-    await tester.tap(find.text('London'));
+    await tester.ensureVisible(find.byKey(const Key('trip-trip-1')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('trip-trip-1')));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('trip-verdict')), findsOneWidget);
   });

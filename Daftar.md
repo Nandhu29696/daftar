@@ -239,7 +239,7 @@ After submission: semi-finalists end of January · semi-final pitches March · G
 - [x] Draft message to landlord, insurer or HR, plus a call script **[Built]**
 - [x] Form answers ready to copy, with the official service link, for each renewal **[Built]**
 - [x] Appointment steps: medical fitness test and fingerprints, with booking links **[Built]**
-- [x] Trip check before travel; renewal fees from official sources **[Built]**
+- [x] Trip plans before travel: document check by official rules, destination weather, day-by-day plan to approve or revise (nothing booked); weather on Home; renewal fees from official sources **[Built]**
 - [x] Ask Daftar with out-of-scope declines; Activity screen; per-action permissions **[Built]**
 - [x] Arabic interface with right-to-left layout **[Built]**
 - [ ] Judge web version with test login and sample documents: built, goes live with its DNS record (D-049, 30 Nov)

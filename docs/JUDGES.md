@@ -59,8 +59,15 @@ From Home, tap **Ask Daftar**:
 
 ## 5. Also worth a look
 
-- **Trip check** (Home): pick travel dates; Daftar checks every family member's passport and visa
-  against the trip and the 180-days-outside rule, citing the official source.
+- **Weather** (Home, top): today's weather with one practical line (heat, rain, UV). Dubai by
+  default; tap **Use my location** to allow approximate location. Tap the card for 7 days.
+- **Trips** (Home): **Plan a trip**, pick a city (e.g. London) and dates. Daftar first says
+  whether everyone's documents allow the trip (*Don't travel yet* / *Check before you go* /
+  *Ready to travel*, from the official rules, with sources), then the weather there, a
+  day-by-day plan, packing list and to-dos. **Ask for changes** rewrites it; **Approve plan**
+  saves it. Nothing is booked or paid. With server processing off, the plan is a short one
+  written by code; turn it on in Privacy for the model-written day-by-day plan.
+- **How Daftar works**: the **?** at the top of Home (also shown once on first sign-in).
 - **Renewal fees** (Home): official ICP fees for what's due in 90 days, each with its source.
   Fees with no official figure say *[To validate]* rather than guess.
 - **Family**: each person's documents, plus a family insurance check.

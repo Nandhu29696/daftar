@@ -8,6 +8,7 @@ import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../data/models.dart';
 import '../../widgets/common.dart';
+import '../../widgets/guide.dart';
 import '../trip/trip_screens.dart';
 import '../weather/weather_widgets.dart';
 
@@ -52,9 +53,11 @@ class HomeScreen extends StatelessWidget {
           await trips,
         );
       },
-      builder: (context, data, reload) => RefreshIndicator(
-        onRefresh: reload,
-        child: _HomeBody(data: data, today: services.now()),
+      builder: (context, data, reload) => GuideOnFirstRun(
+        child: RefreshIndicator(
+          onRefresh: reload,
+          child: _HomeBody(data: data, today: services.now()),
+        ),
       ),
     );
   }
@@ -95,7 +98,8 @@ class _HomeBody extends StatelessWidget {
         .firstOrNull;
 
     return ListView(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+      // Room at the bottom so the last card can scroll above the docked + button.
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 72),
       children: [
         Text(
           self == null
@@ -149,13 +153,13 @@ class _HomeBody extends StatelessWidget {
           const _EmptyDocuments()
         else ...[
           if (comingUp.isNotEmpty) ...[
-            const _SectionTitle('Coming up'),
+            const _SectionTitle('Coming up', 'Renew or check these soon.'),
             for (final d in comingUp)
               _DocumentRow(doc: d, person: names[d.personId], today: today),
           ],
           if (fine.isNotEmpty) ...[
             const SizedBox(height: 8),
-            const _SectionTitle('All good'),
+            const _SectionTitle('All good', 'Nothing to do for these yet.'),
             _FineGrid(docs: fine, people: names),
           ],
         ],
@@ -218,7 +222,14 @@ class _PlanCard extends StatelessWidget {
               fontWeight: FontWeight.w500,
             ),
           ),
-          const SizedBox(height: 14),
+          const SizedBox(height: 8),
+          Text(
+            p == null
+                ? 'Daftar orders renewals by the official rules.'
+                : 'Nothing happens until you approve it.',
+            style: const TextStyle(color: Palette.goldLight, fontSize: 13),
+          ),
+          const SizedBox(height: 12),
           FilledButton(
             style: FilledButton.styleFrom(
               backgroundColor: Palette.gold,
@@ -235,16 +246,28 @@ class _PlanCard extends StatelessWidget {
   }
 }
 
+/// A section on Home, with one line on what it means.
 class _SectionTitle extends StatelessWidget {
-  const _SectionTitle(this.text);
+  const _SectionTitle(this.text, [this.hint]);
   final String text;
+  final String? hint;
 
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(bottom: 10),
-    child: Text(
-      text,
-      style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          text,
+          style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600),
+        ),
+        if (hint != null)
+          Text(
+            hint!,
+            style: const TextStyle(fontSize: 13, color: Palette.muted),
+          ),
+      ],
     ),
   );
 }
