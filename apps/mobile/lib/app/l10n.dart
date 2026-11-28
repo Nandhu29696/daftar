@@ -153,6 +153,8 @@ const _ar = <String, String>{
   "We're not sure about the expiry date": 'لسنا متأكدين من تاريخ الانتهاء',
   "We couldn't read the expiry date": 'لم نتمكن من قراءة تاريخ الانتهاء',
   // Documents and conflicts
+  "The name on it doesn't match this person: check it's the right person's document.":
+      'الاسم على المستند لا يطابق هذا الشخص: تأكد أنه مستند الشخص الصحيح.',
   'Two copies of a document disagree. Keep the right one: neither is in your plan until you do.': 'نسختان من مستند لا تتطابقان. احتفظ بالصحيحة: لن تدخل أي منهما خطتك حتى تفعل.',
   'Keep this one': 'احتفظ بهذه',
   'Kept. Your plan is being updated.': 'تم الحفظ. يجري تحديث خطتك.',
