@@ -290,6 +290,19 @@ class PlanAction {
   bool get simulated => payload['simulated'] == true;
   String? get officialChannel => payload['official_channel'] as String?;
   String? get documentId => payload['document_id'] as String?;
+
+  /// E-013: an appointment to book (medical_fitness, biometrics), its note and the
+  /// official booking links. The user books it; Daftar only says when and where.
+  String? get appointment => payload['appointment'] as String?;
+  String? get note => payload['note'] as String?;
+  List<({String label, String url, bool verified})> get links => [
+    for (final l in (payload['links'] as List?) ?? const [])
+      (
+        label: l['label'] as String,
+        url: l['url'] as String,
+        verified: l['verified'] as bool? ?? false,
+      ),
+  ];
   String? get docType => payload['doc_type'] as String?;
   Set<int> get checked => {
     for (final i in (payload['checked'] as List?) ?? const []) i as int,

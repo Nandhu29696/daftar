@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../app/services.dart';
 import '../../app/theme.dart';
@@ -270,7 +271,9 @@ class _ActionCard extends StatelessWidget {
     };
     final date = action.date;
     final detail = [
-      _kindLabel[action.kind] ?? action.kind,
+      action.appointment != null
+          ? 'Appointment to book'
+          : _kindLabel[action.kind] ?? action.kind,
       if (date != null) formatDate(date),
       if (action.edited) 'edited by you',
       if (action.draftTo != null)
@@ -316,6 +319,35 @@ class _ActionCard extends StatelessWidget {
                 pill,
               ],
             ),
+            if (action.appointment != null) ...[
+              if (action.note != null)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 32, top: 6),
+                  child: Text(
+                    action.note!,
+                    style: const TextStyle(fontSize: 14, height: 1.4),
+                  ),
+                ),
+              for (final l in action.links)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(start: 20),
+                  child: Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      onPressed: () => launchUrl(
+                        Uri.parse(l.url),
+                        mode: LaunchMode.externalApplication,
+                      ),
+                      icon: const Icon(Icons.open_in_new, size: 16),
+                      label: Text(
+                        l.verified
+                            ? l.label
+                            : '${l.label} (page not yet checked)',
+                      ),
+                    ),
+                  ),
+                ),
+            ],
             if (action.items.isNotEmpty &&
                 !(action.isApproved || action.isDone)) ...[
               const SizedBox(height: 8),
