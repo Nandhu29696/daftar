@@ -164,6 +164,48 @@ class ActivityEvent {
   );
 }
 
+/// E-012: what the official renewal form asks for, copied from the person's own documents.
+/// Daftar never fills in or submits the form.
+class FormPack {
+  const FormPack({
+    required this.service,
+    required this.fields,
+    this.links = const [],
+    this.haveReady = const [],
+    this.callScript,
+    this.notes = const [],
+    this.never = '',
+  });
+
+  final String service;
+  final List<({String label, String? value})> fields;
+  final List<({String label, String url, bool verified})> links;
+  final List<String> haveReady;
+  final String? callScript;
+  final List<String> notes;
+  final String never;
+
+  factory FormPack.fromJson(Map<String, dynamic> j) => FormPack(
+    service: j['service'] as String,
+    fields: [
+      for (final f in j['fields'] as List)
+        (label: f['label'] as String, value: f['value'] as String?),
+    ],
+    links: [
+      for (final l in (j['links'] as List?) ?? const [])
+        (
+          label: l['label'] as String,
+          url: l['url'] as String,
+          verified: l['verified'] as bool? ?? false,
+        ),
+    ],
+    haveReady: [for (final h in (j['have_ready'] as List?) ?? const []) '$h'],
+    callScript: j['call_script'] as String?,
+    notes: [for (final n in (j['notes'] as List?) ?? const []) '$n'],
+    never: j['never'] as String? ?? '',
+  );
+}
+
 /// D-054: Daftar's reply to a typed question. A decline names the official channel to use.
 class AskReply {
   const AskReply({
@@ -247,6 +289,8 @@ class PlanAction {
   String? get draftBody => payload['body'] as String?;
   bool get simulated => payload['simulated'] == true;
   String? get officialChannel => payload['official_channel'] as String?;
+  String? get documentId => payload['document_id'] as String?;
+  String? get docType => payload['doc_type'] as String?;
   Set<int> get checked => {
     for (final i in (payload['checked'] as List?) ?? const []) i as int,
   };

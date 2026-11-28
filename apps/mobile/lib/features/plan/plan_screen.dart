@@ -2,6 +2,7 @@ import 'package:add_2_calendar/add_2_calendar.dart' as cal;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 
 import '../../app/services.dart';
@@ -192,6 +193,23 @@ class _StepHeader extends StatelessWidget {
                     'Rule not yet confirmed',
                     fg: Palette.amber,
                     bg: Palette.amberSoft,
+                  ),
+                ),
+              if (first.documentId != null && first.docType != 'other')
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    key: Key('form-pack-$number'),
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      visualDensity: VisualDensity.compact,
+                    ),
+                    onPressed: () => context.push(
+                      '/form-pack/${first.documentId}',
+                      extra: title,
+                    ),
+                    icon: const Icon(Icons.assignment_outlined, size: 18),
+                    label: const Text('Form answers and official link'),
                   ),
                 ),
             ],
