@@ -119,6 +119,8 @@ ThemeData daftarTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
+        // Material's 24 each side leaves narrow buttons no room ("Appr/ove" on the phone).
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         textStyle: const TextStyle(
           fontFamily: plexFont,
@@ -130,6 +132,7 @@ ThemeData daftarTheme() {
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(48),
+        padding: const EdgeInsets.symmetric(horizontal: 10),
         foregroundColor: Palette.ink,
         side: const BorderSide(color: Palette.line),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),

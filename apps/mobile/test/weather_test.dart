@@ -15,7 +15,8 @@ void main() {
 
       expect(find.byKey(const Key('weather-temp')), findsOneWidget);
       expect(find.text('27°'), findsOneWidget);
-      expect(find.text('Clear sky · Dubai'), findsOneWidget);
+      expect(find.text('Clear sky'), findsOneWidget);
+      expect(find.text('Dubai'), findsOneWidget);
       expect(find.text('A good day for errands.'), findsOneWidget);
       expect(
         api.weatherCalls.single.lat,
