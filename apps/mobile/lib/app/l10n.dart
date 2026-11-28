@@ -44,6 +44,79 @@ final List<(RegExp, String Function(RegExpMatch))> _patterns = [
 ];
 
 const _ar = <String, String>{
+  // E-023 trips
+  'Trips': 'الرحلات',
+  'Trip': 'رحلة',
+  'Next trip': 'الرحلة القادمة',
+  'Plan a trip': 'خطط لرحلة',
+  'No trips yet. Tap Plan a trip to start.':
+      'لا توجد رحلات بعد. اضغط «خطط لرحلة» للبدء.',
+  'How trip plans work': 'كيف تعمل خطط الرحلات',
+  'Daftar checks everyone’s visa, passport and Emirates ID for your dates, using the official rules.': 'يتحقق دفتر من التأشيرة وجواز السفر والهوية الإماراتية لكل مسافر في تواريخك، وفق القواعد الرسمية.',
+  'It shows the weather at your destination.': 'ويعرض الطقس في وجهتك.',
+  'It writes a day-by-day plan, a packing list and things to do before you leave.':
+      'ويكتب خطة يومًا بيوم وقائمة أمتعة وما يجب فعله قبل المغادرة.',
+  'You approve it or ask for changes. Nothing is booked or paid.':
+      'أنت توافق عليها أو تطلب تعديلات. لا يُحجز أو يُدفع أي شيء.',
+  'Approved': 'تمت الموافقة',
+  'Waiting for your approval': 'بانتظار موافقتك',
+  "Don't travel yet": 'لا تسافر بعد',
+  'Sort out the item marked in red first.':
+      'عالج البند المعلَّم بالأحمر أولًا.',
+  'Check before you go': 'تحقق قبل السفر',
+  'Your documents allow the trip, but look at the warnings.':
+      'مستنداتك تسمح بالرحلة، لكن انظر في التنبيهات.',
+  'Ready to travel': 'جاهز للسفر',
+  'Everyone’s documents cover the whole trip.':
+      'مستندات الجميع تغطي الرحلة كاملة.',
+  'night': 'ليلة',
+  'nights': 'ليالٍ',
+  '1. Where are you going?': '1. إلى أين تسافر؟',
+  '2. When?': '2. متى؟',
+  '3. Who is travelling?': '3. من سيسافر؟',
+  '3. What is the trip for? (optional)': '3. ما غرض الرحلة؟ (اختياري)',
+  '4. What is the trip for? (optional)': '4. ما غرض الرحلة؟ (اختياري)',
+  'City, e.g. London': 'المدينة، مثل لندن',
+  'Change': 'تغيير',
+  'Leaving': 'المغادرة',
+  'Leaving on': 'تاريخ المغادرة',
+  'Back on': 'تاريخ العودة',
+  'Choose date': 'اختر التاريخ',
+  'e.g. family visit, holiday, work': 'مثل: زيارة عائلية، إجازة، عمل',
+  'Make my trip plan': 'أعدّ خطة رحلتي',
+  'Checking documents and weather…': 'جارٍ التحقق من المستندات والطقس…',
+  'Daftar never books or pays for anything. You approve the plan or ask for changes.':
+      'دفتر لا يحجز ولا يدفع أي شيء. أنت توافق على الخطة أو تطلب تعديلات.',
+  'Choose where you are going.': 'اختر وجهتك.',
+  'Choose when you leave and when you are back.':
+      'اختر تاريخ المغادرة وتاريخ العودة.',
+  'Choose who is travelling.': 'اختر من سيسافر.',
+  'What should change?': 'ما الذي يجب تغييره؟',
+  'e.g. fewer activities, more time with family, a day trip':
+      'مثل: أنشطة أقل، وقت أطول مع العائلة، رحلة ليوم واحد',
+  'Rewrite plan': 'أعد كتابة الخطة',
+  'Plan rewritten. Approve it when it looks right.':
+      'أُعيدت كتابة الخطة. وافق عليها حين تناسبك.',
+  'Delete this trip?': 'حذف هذه الرحلة؟',
+  'The plan is removed from Daftar.': 'ستُحذف الخطة من دفتر.',
+  'Delete trip': 'حذف الرحلة',
+  'Ask for changes': 'اطلب تعديلات',
+  'Approve plan': 'وافق على الخطة',
+  'Trip plan approved. Nothing has been booked.':
+      'تمت الموافقة على خطة الرحلة. لم يُحجز أي شيء.',
+  'Documents that are fine for this trip:': 'المستندات السليمة لهذه الرحلة:',
+  'Weather in': 'الطقس في',
+  'More days appear as the trip gets closer.':
+      'تظهر أيام أكثر مع اقتراب موعد الرحلة.',
+  'The forecast is not available right now.': 'التوقعات غير متاحة الآن.',
+  'The forecast is available from': 'تتوفر التوقعات ابتداءً من',
+  'Your plan': 'خطتك',
+  'A short plan written from your documents and the forecast. For a day-by-day plan, turn on server processing in Privacy, then tap Ask for changes.': 'خطة قصيرة مكتوبة من مستنداتك والتوقعات. لخطة يومًا بيوم، فعّل المعالجة على الخادم في الخصوصية ثم اضغط «اطلب تعديلات».',
+  'Packing list': 'قائمة الأمتعة',
+  'Before you leave': 'قبل أن تغادر',
+  'Daftar never books or pays for anything.': 'دفتر لا يحجز ولا يدفع أي شيء.',
+  'Travel day': 'يوم السفر',
+  'Back to the UAE': 'العودة إلى الإمارات',
   // E-022 weather
   'Weather': 'الطقس',
   'Weather…': 'الطقس…',
@@ -156,7 +229,6 @@ const _ar = <String, String>{
   'All good': 'كل شيء على ما يرام',
   'Check date': 'تحقق من التاريخ',
   'Proposed': 'مقترح',
-  'Approved': 'تمت الموافقة',
   'Rejected': 'مرفوض',
   'Done': 'تم',
   'Rule not yet confirmed': 'القاعدة غير مؤكدة بعد',
@@ -253,11 +325,7 @@ const _ar = <String, String>{
   'Not something Daftar does': 'ليس مما يقوم به دفتر',
   // Trip and fees
   'Before you travel: are passports, visas and IDs valid for the whole trip, and is the time away within the rules?': 'قبل السفر: هل الجوازات والتأشيرات والهويات صالحة طوال الرحلة، وهل مدة الغياب ضمن القواعد؟',
-  'Leaving': 'المغادرة',
   'Check my trip': 'افحص رحلتي',
-  'Choose date': 'اختر التاريخ',
-  'Choose when you leave and when you are back.':
-      'اختر موعد المغادرة وموعد العودة.',
   // Activity and permissions
   'Activity: what Daftar did': 'النشاط: ما قام به دفتر',
   'Everything Daftar did for you, and every step you approved. Document contents are never shown here.': 'كل ما قام به دفتر لك، وكل خطوة وافقت عليها. لا تُعرض محتويات المستندات هنا أبدًا.',

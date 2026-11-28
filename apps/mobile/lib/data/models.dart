@@ -555,3 +555,139 @@ class WeatherReport {
     );
   }
 }
+
+/// E-023: a city to travel to (from the API's place search).
+class Place {
+  const Place({
+    required this.name,
+    required this.latitude,
+    required this.longitude,
+    this.region,
+    this.country,
+    this.countryCode,
+  });
+
+  final String name;
+  final String? region;
+  final String? country;
+  final String? countryCode;
+  final double latitude;
+  final double longitude;
+
+  String get detail => [
+    region,
+    country,
+  ].whereType<String>().where((s) => s.isNotEmpty).join(', ');
+
+  factory Place.fromJson(Map<String, dynamic> j) => Place(
+    name: j['name'] as String,
+    region: j['region'] as String?,
+    country: j['country'] as String?,
+    countryCode: j['country_code'] as String?,
+    latitude: (j['latitude'] as num).toDouble(),
+    longitude: (j['longitude'] as num).toDouble(),
+  );
+
+  Map<String, dynamic> toJson() => {
+    'name': name,
+    'region': region,
+    'country': country,
+    'country_code': countryCode,
+    'latitude': latitude,
+    'longitude': longitude,
+  };
+}
+
+class TripDay {
+  const TripDay({required this.date, required this.title, required this.items});
+  final DateTime date;
+  final String title;
+  final List<String> items;
+
+  factory TripDay.fromJson(Map<String, dynamic> j) => TripDay(
+    date: DateTime.parse(j['date'] as String),
+    title: j['title'] as String,
+    items: [for (final i in j['items'] as List? ?? const []) i as String],
+  );
+}
+
+/// E-023: a trip plan. The document check is code; the forecast is Open-Meteo; the wording is
+/// the planner model's (or code's, `wordedBy == 'code'`). Draft until the user approves it.
+class TripPlan {
+  const TripPlan({
+    required this.id,
+    required this.destination,
+    required this.depart,
+    required this.back,
+    required this.status,
+    required this.verdict,
+    required this.findings,
+    required this.forecastCovered,
+    required this.forecast,
+    required this.summary,
+    required this.days,
+    required this.packing,
+    required this.todos,
+    required this.wordedBy,
+    required this.revision,
+    this.forecastFrom,
+    this.purpose,
+  });
+
+  final String id;
+  final Place destination;
+  final DateTime depart;
+  final DateTime back;
+  final String status; // draft, approved
+  final String verdict; // stop, warn, ok
+  final List<TripFinding> findings;
+  final bool forecastCovered;
+  final DateTime? forecastFrom;
+  final List<DayWeather> forecast;
+  final String summary;
+  final List<TripDay> days;
+  final List<String> packing;
+  final List<String> todos;
+  final String wordedBy;
+  final int revision;
+  final String? purpose;
+
+  bool get approved => status == 'approved';
+  int get nights => back.difference(depart).inDays;
+
+  factory TripPlan.fromJson(Map<String, dynamic> j) {
+    final weather = j['weather'] as Map<String, dynamic>? ?? const {};
+    final plan = j['plan'] as Map<String, dynamic>? ?? const {};
+    final from = weather['from'] as String?;
+    return TripPlan(
+      id: j['id'] as String,
+      destination: Place.fromJson(j['destination'] as Map<String, dynamic>),
+      depart: DateTime.parse(j['depart'] as String),
+      back: DateTime.parse(j['back'] as String),
+      status: j['status'] as String,
+      verdict: j['verdict'] as String,
+      findings: [
+        for (final f in j['findings'] as List? ?? const [])
+          TripFinding.fromJson(f as Map<String, dynamic>),
+      ],
+      forecastCovered: weather['covered'] as bool? ?? false,
+      forecastFrom: from == null ? null : DateTime.parse(from),
+      forecast: [
+        for (final d in weather['days'] as List? ?? const [])
+          DayWeather.fromJson(d as Map<String, dynamic>),
+      ],
+      summary: plan['summary'] as String? ?? '',
+      days: [
+        for (final d in plan['days'] as List? ?? const [])
+          TripDay.fromJson(d as Map<String, dynamic>),
+      ],
+      packing: [
+        for (final p in plan['packing'] as List? ?? const []) p as String,
+      ],
+      todos: [for (final p in plan['todos'] as List? ?? const []) p as String],
+      wordedBy: j['worded_by'] as String? ?? 'code',
+      revision: j['revision'] as int? ?? 1,
+      purpose: j['purpose'] as String?,
+    );
+  }
+}

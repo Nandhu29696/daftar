@@ -17,7 +17,7 @@ import '../features/activity/activity_screen.dart';
 import '../features/home/costs_screen.dart';
 import '../features/privacy/permissions_screen.dart';
 import '../features/plan/form_pack_screen.dart';
-import '../features/trip/trip_check_screen.dart';
+import '../features/trip/trip_screens.dart';
 import '../features/weather/weather_widgets.dart';
 import '../features/ask/ask_screen.dart';
 import '../features/home/home_screen.dart';
@@ -85,7 +85,15 @@ GoRouter buildRouter(AuthService auth) => GoRouter(
     GoRoute(path: '/activity', builder: (_, _) => const ActivityScreen()),
     GoRoute(path: '/costs', builder: (_, _) => const CostsScreen()),
     GoRoute(path: '/permissions', builder: (_, _) => const PermissionsScreen()),
-    GoRoute(path: '/trip', builder: (_, _) => const TripCheckScreen()),
+    GoRoute(path: '/trip', builder: (_, _) => const TripsScreen()),
+    GoRoute(path: '/trip/new', builder: (_, _) => const NewTripScreen()),
+    GoRoute(
+      path: '/trip/:id',
+      builder: (_, state) => TripPlanScreen(
+        tripId: state.pathParameters['id']!,
+        initial: state.extra as TripPlan?,
+      ),
+    ),
     GoRoute(
       path: '/weather',
       builder: (_, state) =>
