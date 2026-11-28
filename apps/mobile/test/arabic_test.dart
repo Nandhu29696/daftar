@@ -55,4 +55,28 @@ void main() {
     expect(find.text('الرئيسية'), findsOneWidget); // the Home tab label
     expect(find.text('Language'), findsNothing);
   });
+
+  testWidgets(
+    'Arabic Home: next trip label translated, temperatures read left to right',
+    (tester) async {
+      final api = FakeApi()
+        ..me = const Me(
+          id: 'u1',
+          language: 'ar',
+          consentServerProcessing: true,
+          consentFamilyData: true,
+        )
+        ..trips = [TripPlan.fromJson(FakeApi.tripJson(status: 'approved'))];
+      await pumpApp(tester, api: api);
+      await tester.pumpAndSettle();
+      expect(find.textContaining('\u206622°–\u206030°\u2069'), findsOneWidget);
+      final home = find.byType(Scrollable).first;
+      await tester.scrollUntilVisible(
+        find.text('الرحلة القادمة'),
+        200,
+        scrollable: home,
+      );
+      expect(find.text('NEXT TRIP'), findsNothing);
+    },
+  );
 }
