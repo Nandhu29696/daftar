@@ -174,6 +174,13 @@ class _PrivacyBodyState extends State<_PrivacyBody> {
           ),
         ),
       OutlinedButton.icon(
+        key: const Key('open-permissions'),
+        icon: const Icon(Icons.verified_user_outlined),
+        onPressed: () => context.push('/permissions'),
+        label: const Text('What Daftar may do'),
+      ),
+      const SizedBox(height: 8),
+      OutlinedButton.icon(
         key: const Key('open-activity'),
         icon: const Icon(Icons.history),
         onPressed: () => context.push('/activity'),

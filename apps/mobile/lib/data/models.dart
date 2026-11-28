@@ -9,6 +9,7 @@ class Me {
     required this.language,
     required this.consentServerProcessing,
     required this.consentFamilyData,
+    this.autoApprove = const {},
   });
 
   final String id;
@@ -16,11 +17,17 @@ class Me {
   final bool consentServerProcessing;
   final bool consentFamilyData;
 
+  /// E-020: step kinds that go ahead without asking (reminder, checklist, calendar_event).
+  final Set<String> autoApprove;
+
   factory Me.fromJson(Map<String, dynamic> j) => Me(
     id: j['id'] as String,
     language: j['language'] as String,
     consentServerProcessing: j['consent_server_processing'] as bool,
     consentFamilyData: j['consent_family_data'] as bool,
+    autoApprove: {
+      for (final k in (j['auto_approve'] as List?) ?? const []) '$k',
+    },
   );
 }
 
@@ -296,6 +303,9 @@ class PlanAction {
   };
   bool get isApproved => status == 'approved';
   bool get edited => payload['edited'] == true;
+
+  /// E-020: approved by Daftar under the user's own setting.
+  bool get autoApproved => payload['auto_approved'] == true;
   bool get isDone => status == 'done';
 
   PlanAction withStatus(String s) => PlanAction(

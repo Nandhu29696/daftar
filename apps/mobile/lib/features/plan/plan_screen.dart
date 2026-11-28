@@ -273,6 +273,7 @@ class _ActionCard extends StatelessWidget {
       _kindLabel[action.kind] ?? action.kind,
       if (date != null) formatDate(date),
       if (action.edited) 'edited by you',
+      if (action.autoApproved) 'approved by your setting',
       if (action.draftTo != null)
         'to ${action.draftTo == 'hr' ? 'HR' : action.draftTo}',
     ].join(' · ');

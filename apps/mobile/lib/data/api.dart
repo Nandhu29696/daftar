@@ -28,6 +28,7 @@ abstract class DaftarApi {
     String? language,
     bool? consentServerProcessing,
     bool? consentFamilyData,
+    Set<String>? autoApprove,
   });
   Future<void> deleteMe();
   Future<List<Person>> listPeople();
@@ -184,11 +185,13 @@ class HttpDaftarApi implements DaftarApi {
     String? language,
     bool? consentServerProcessing,
     bool? consentFamilyData,
+    Set<String>? autoApprove,
   }) async {
     final body = {
       'language': ?language,
       'consent_server_processing': ?consentServerProcessing,
       'consent_family_data': ?consentFamilyData,
+      'auto_approve': ?autoApprove?.toList(),
     };
     return Me.fromJson(
       await _send(

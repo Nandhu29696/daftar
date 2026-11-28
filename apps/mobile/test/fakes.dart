@@ -230,11 +230,13 @@ class FakeApi implements DaftarApi {
     String? language,
     bool? consentServerProcessing,
     bool? consentFamilyData,
+    Set<String>? autoApprove,
   }) async {
     updates.add({
       'language': language,
       'server': consentServerProcessing,
       'family': consentFamilyData,
+      'auto': ?autoApprove,
     });
     me = Me(
       id: me.id,
@@ -242,6 +244,7 @@ class FakeApi implements DaftarApi {
       consentServerProcessing:
           consentServerProcessing ?? me.consentServerProcessing,
       consentFamilyData: consentFamilyData ?? me.consentFamilyData,
+      autoApprove: autoApprove ?? me.autoApprove,
     );
     return me;
   }
