@@ -216,6 +216,8 @@ const _ar = <String, String>{
   'Sharing your documents': 'مشاركة مستنداتك',
   'See everything Daftar did': 'شاهد كل ما قام به دفتر',
   // Privacy
+  'Privacy and data': 'الخصوصية والبيانات',
+  "Keep family members' documents": 'احتفظ بمستندات أفراد العائلة',
   'Document photos leave your phone only if you allow it below. ID numbers and names never go into our logs.': 'لا تغادر صور المستندات هاتفك إلا إذا سمحت بذلك أدناه. أرقام الهوية والأسماء لا تدخل سجلاتنا أبدًا.',
   'Renewal reminders': 'تذكيرات التجديد',
   'A notification on this phone when a renewal is due. It never shows document numbers or names.': 'إشعار على هذا الهاتف عند حلول موعد التجديد. لا يعرض أبدًا أرقام المستندات أو الأسماء.',

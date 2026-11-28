@@ -37,4 +37,22 @@ void main() {
     final dir = Directionality.of(tester.element(find.text('راجع الخطة')));
     expect(dir, TextDirection.rtl);
   });
+
+  testWidgets('switching to Arabic in Privacy redraws the open tabs (D-058)', (
+    tester,
+  ) async {
+    final api = FakeApi();
+    await pumpApp(tester, api: api);
+    await tester.tap(find.text('Privacy'));
+    await tester.pumpAndSettle();
+    expect(find.text('Language'), findsOneWidget);
+
+    await tester.tap(find.text('العربية'));
+    await tester.pumpAndSettle();
+    // Text that was already on screen, not only text drawn after the switch.
+    expect(find.text('اللغة'), findsOneWidget);
+    expect(find.text('الخصوصية والبيانات'), findsWidgets);
+    expect(find.text('الرئيسية'), findsOneWidget); // the Home tab label
+    expect(find.text('Language'), findsNothing);
+  });
 }
