@@ -61,6 +61,9 @@ abstract class DaftarApi {
 
   /// E-012: the official form's answers for this document's renewal, ready to copy.
   Future<FormPack> formPack(String documentId);
+
+  /// E-014: will everyone's documents still work for a trip? Most serious first.
+  Future<List<TripFinding>> tripCheck(DateTime depart, DateTime back);
   Future<Plan?> getPlan();
 
   /// Plans again now (D-035). Cheap on the server when nothing changed.
@@ -237,6 +240,18 @@ class HttpDaftarApi implements DaftarApi {
       if (noExpiry) 'no_expiry': true,
     }),
   );
+
+  @override
+  Future<List<TripFinding>> tripCheck(DateTime depart, DateTime back) async {
+    final body = await _post('/trip-check', {
+      'depart': isoDate(depart),
+      'back': isoDate(back),
+    }) as Map<String, dynamic>;
+    return [
+      for (final f in body['findings'] as List)
+        TripFinding.fromJson(f as Map<String, dynamic>),
+    ];
+  }
 
   @override
   Future<FormPack> formPack(String documentId) async => FormPack.fromJson(

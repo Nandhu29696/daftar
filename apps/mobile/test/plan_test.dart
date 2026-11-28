@@ -30,6 +30,31 @@ Plan plannerPlan() => const Plan(
       payload: {..._visa, 'date': '2026-12-16'},
     ),
     PlanAction(
+      id: 'm1',
+      stepOrder: 1,
+      kind: 'calendar_event',
+      title: 'Book the medical fitness test',
+      status: 'proposed',
+      payload: {
+        ..._visa,
+        'date': '2026-12-16',
+        'appointment': 'medical_fitness',
+        'note': 'Most residence renewals need a medical fitness result.',
+        'links': [
+          {
+            'label': 'Dubai: DHA medical fitness',
+            'url': 'https://www.dha.gov.ae',
+            'verified': false,
+          },
+          {
+            'label': 'Other emirates: EHS medical fitness',
+            'url': 'https://www.ehs.gov.ae/x',
+            'verified': true,
+          },
+        ],
+      },
+    ),
+    PlanAction(
       id: 'c2',
       stepOrder: 2,
       kind: 'checklist',
@@ -72,6 +97,29 @@ Plan plannerPlan() => const Plan(
 );
 
 void main() {
+  testWidgets('an appointment says when to book, with official links (E-013)', (
+    tester,
+  ) async {
+    final api = FakeApi()..plan = plannerPlan();
+    await pumpApp(tester, api: api);
+    await tester.tap(find.text('Review plan'));
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('Book the medical fitness test'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
+    expect(
+      find.text('Most residence renewals need a medical fitness result.'),
+      findsOneWidget,
+    );
+    expect(
+      find.text('Dubai: DHA medical fitness (page not yet checked)'),
+      findsOneWidget,
+    );
+    expect(find.text('Other emirates: EHS medical fitness'), findsOneWidget);
+  });
+
   testWidgets('a step opens its form answers and official link (E-012)', (
     tester,
   ) async {
@@ -122,6 +170,10 @@ void main() {
     );
     expect(find.text('You apply through ICP or GDRFA.'), findsOneWidget);
     expect(find.text('Calendar · 16 Dec 2026'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('• Photo with a white background'),
+      200,
+    );
     expect(find.text('• Photo with a white background'), findsOneWidget);
     await tester.scrollUntilVisible(find.text('Message draft · to HR'), 200);
     expect(find.text('Message draft · to HR'), findsOneWidget);

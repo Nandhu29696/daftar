@@ -14,6 +14,7 @@ import '../features/family/family_screen.dart';
 import '../features/activity/activity_screen.dart';
 import '../features/privacy/permissions_screen.dart';
 import '../features/plan/form_pack_screen.dart';
+import '../features/trip/trip_check_screen.dart';
 import '../features/ask/ask_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/plan/plan_screen.dart';
@@ -78,6 +79,7 @@ GoRouter buildRouter(AuthService auth) => GoRouter(
     GoRoute(path: '/ask', builder: (_, _) => const AskScreen()),
     GoRoute(path: '/activity', builder: (_, _) => const ActivityScreen()),
     GoRoute(path: '/permissions', builder: (_, _) => const PermissionsScreen()),
+    GoRoute(path: '/trip', builder: (_, _) => const TripCheckScreen()),
     GoRoute(
       path: '/form-pack/:id',
       builder: (_, state) => FormPackScreen(

@@ -321,6 +321,28 @@ class FakeApi implements DaftarApi {
   @override
   Future<List<ActivityEvent>> listActivity() async => activity;
 
+  /// E-014: trips checked, and what a check returns.
+  final trips = <(DateTime, DateTime)>[];
+  List<TripFinding> tripFindings = const [
+    TripFinding(
+      person: 'Aisha',
+      level: 'stop',
+      text: 'Residence visa expires on 15 Jan 2027, before you are back.',
+      source: 'https://icp.gov.ae/x',
+    ),
+    TripFinding(
+      person: 'Aisha',
+      level: 'ok',
+      text: 'Passport valid until 1 May 2030.',
+    ),
+  ];
+
+  @override
+  Future<List<TripFinding>> tripCheck(DateTime depart, DateTime back) async {
+    trips.add((depart, back));
+    return tripFindings;
+  }
+
   /// E-012: packs asked for, and what one returns.
   final packsAsked = <String>[];
   FormPack pack = const FormPack(
