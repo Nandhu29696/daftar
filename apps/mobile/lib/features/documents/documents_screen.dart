@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:go_router/go_router.dart';
+
+import '../../widgets/text.dart';
 
 import '../../app/services.dart';
 import '../../app/theme.dart';

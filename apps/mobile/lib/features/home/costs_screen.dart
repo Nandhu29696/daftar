@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
+
+import '../../widgets/text.dart';
 
 import '../../app/services.dart';
 import '../../app/theme.dart';

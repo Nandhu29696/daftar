@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:go_router/go_router.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../../widgets/text.dart';
 
 import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../data/api.dart';
 import '../../data/models.dart';
+import '../../app/l10n.dart';
 
 /// D-054: questions about the user's own documents and plan. Daftar explains; it never acts
 /// from here. Payments, filings, legal advice, forged documents and other people's data are
@@ -137,15 +140,15 @@ class _AskScreenState extends State<AskScreen> {
                     maxLines: 4,
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => _send(),
-                    decoration: const InputDecoration(
-                      hintText: 'Type a question',
+                    decoration: InputDecoration(
+                      hintText: tr('Type a question'),
                       counterText: '',
                     ),
                   ),
                 ),
                 IconButton(
                   key: const Key('ask-send'),
-                  tooltip: 'Send',
+                  tooltip: tr('Send'),
                   icon: const Icon(Icons.send),
                   onPressed: _busy ? null : _send,
                 ),

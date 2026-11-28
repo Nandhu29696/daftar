@@ -1,5 +1,8 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 
+import 'text.dart';
+
+import '../app/l10n.dart';
 import '../app/services.dart';
 import '../app/theme.dart';
 import '../data/api.dart';
@@ -98,9 +101,28 @@ const _months = [
 ];
 
 /// "20 Jan 2027". Day first, as on UAE documents.
-String formatDate(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+String formatDate(DateTime d) => isArabic
+    ? '${d.day} ${_arMonths[d.month - 1]} ${d.year}'
+    : '${d.day} ${_months[d.month - 1]} ${d.year}';
 
-String monthShort(DateTime d) => _months[d.month - 1];
+/// D-058: UAE Arabic month names (as on ICP and GDRFA pages).
+const _arMonths = [
+  'يناير',
+  'فبراير',
+  'مارس',
+  'أبريل',
+  'مايو',
+  'يونيو',
+  'يوليو',
+  'أغسطس',
+  'سبتمبر',
+  'أكتوبر',
+  'نوفمبر',
+  'ديسمبر',
+];
+
+String monthShort(DateTime d) =>
+    isArabic ? _arMonths[d.month - 1] : _months[d.month - 1];
 
 const _weekdays = [
   'Monday',
@@ -127,8 +149,19 @@ const _monthsLong = [
 ];
 
 /// "Tuesday 1 December", as on the design's Home.
-String longDate(DateTime d) =>
-    '${_weekdays[d.weekday - 1]} ${d.day} ${_monthsLong[d.month - 1]}';
+String longDate(DateTime d) => isArabic
+    ? '${_arWeekdays[d.weekday - 1]} ${d.day} ${_arMonths[d.month - 1]}'
+    : '${_weekdays[d.weekday - 1]} ${d.day} ${_monthsLong[d.month - 1]}';
+
+const _arWeekdays = [
+  'الاثنين',
+  'الثلاثاء',
+  'الأربعاء',
+  'الخميس',
+  'الجمعة',
+  'السبت',
+  'الأحد',
+];
 
 String greeting(DateTime now) => now.hour < 12
     ? 'Good morning'
@@ -235,4 +268,4 @@ class _LoadViewState<T> extends State<LoadView<T>> {
 
 void showMessage(BuildContext context, String message) =>
     ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(message)));
+        .showSnackBar(SnackBar(content: Text(tr(message))));

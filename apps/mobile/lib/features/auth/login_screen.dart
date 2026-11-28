@@ -1,9 +1,12 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:go_router/go_router.dart';
+
+import '../../widgets/text.dart';
 
 import '../../app/services.dart';
 import '../../data/auth.dart';
 import 'auth_widgets.dart';
+import '../../app/l10n.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -49,7 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
         controller: _email,
         keyboardType: TextInputType.emailAddress,
         autofillHints: const [AutofillHints.email],
-        decoration: const InputDecoration(labelText: 'Email'),
+        decoration: InputDecoration(labelText: tr('Email')),
       ),
       const SizedBox(height: 12),
       PasswordField(

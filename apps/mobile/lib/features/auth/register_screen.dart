@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:go_router/go_router.dart';
+
+import '../../widgets/text.dart';
 
 import '../../app/services.dart';
 import '../../data/auth.dart';
 import '../../widgets/legal_links.dart';
 import 'auth_widgets.dart';
+import '../../app/l10n.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -89,14 +92,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
           controller: _name,
           textCapitalization: TextCapitalization.words,
           autofillHints: const [AutofillHints.name],
-          decoration: const InputDecoration(labelText: 'Your name'),
+          decoration: InputDecoration(labelText: tr('Your name')),
         ),
         const SizedBox(height: 12),
         TextField(
           controller: _email,
           keyboardType: TextInputType.emailAddress,
           autofillHints: const [AutofillHints.email],
-          decoration: const InputDecoration(labelText: 'Email'),
+          decoration: InputDecoration(labelText: tr('Email')),
         ),
         const SizedBox(height: 12),
         PasswordField(controller: _password, label: 'Password', isNew: true),

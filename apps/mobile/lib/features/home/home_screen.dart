@@ -1,6 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:go_router/go_router.dart';
 
+import '../../widgets/text.dart';
+
+import '../../app/l10n.dart';
 import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../data/models.dart';
@@ -21,6 +24,10 @@ class HomeScreen extends StatelessWidget {
     final services = Services.of(context);
     return LoadView<HomeData>(
       load: () async {
+        services.api
+            .getMe()
+            .then((me) => appLanguage.value = me.language)
+            .ignore();
         final results = await Future.wait([
           services.api.getPlan(),
           services.api.listDocuments(),
@@ -171,7 +178,7 @@ class _PlanCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            title.toUpperCase(),
+            tr(title).toUpperCase(),
             style: const TextStyle(
               color: Palette.goldLight,
               fontSize: 13,
