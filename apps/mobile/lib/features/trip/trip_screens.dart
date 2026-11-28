@@ -76,18 +76,23 @@ class TripsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(title: const Text('Trips')),
-    floatingActionButton: FloatingActionButton.extended(
-      key: const Key('trip-new'),
-      onPressed: () => context.push('/trip/new'),
-      icon: const Icon(Icons.flight_takeoff),
-      label: const Text('Plan a trip'),
+    bottomNavigationBar: SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 8, 20, 12),
+        child: FilledButton.icon(
+          key: const Key('trip-new'),
+          onPressed: () => context.push('/trip/new'),
+          icon: const Icon(Icons.flight_takeoff),
+          label: const Text('Plan a trip'),
+        ),
+      ),
     ),
     body: LoadView<List<TripPlan>>(
       load: () => Services.of(context).api.listTrips(),
       builder: (context, trips, reload) => RefreshIndicator(
         onRefresh: reload,
         child: ListView(
-          padding: const EdgeInsets.fromLTRB(20, 4, 20, 96),
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
           children: [
             const _HowItWorks(),
             const SizedBox(height: 16),

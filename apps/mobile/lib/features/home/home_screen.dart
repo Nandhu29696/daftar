@@ -215,6 +215,8 @@ class _PlanCard extends StatelessWidget {
           const SizedBox(height: 10),
           Text(
             body,
+            maxLines: 3,
+            overflow: TextOverflow.ellipsis,
             style: const TextStyle(
               color: Colors.white,
               fontSize: 19,

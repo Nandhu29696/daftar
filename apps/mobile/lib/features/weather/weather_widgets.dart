@@ -143,23 +143,28 @@ class _WeatherCardState extends State<WeatherCard> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    // Short lines that may wrap: the phone's width and font size vary.
                     Text(
-                      '${tr(w.condition)} · ${placeLabel(w)}',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      w.condition,
+                      key: const Key('weather-condition'),
                       style: const TextStyle(
-                        fontSize: 15,
+                        fontSize: 16,
                         fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    Text(
+                      placeLabel(w),
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Palette.muted,
                       ),
                     ),
                     Text(
                       [
                         '${tr('Feels like')} ${w.feelsLike}°',
                         if (today?.high != null && today?.low != null)
-                          '${tr('High')} ${today!.high}° · ${tr('Low')} ${today.low}°',
+                          '${today!.low}°–${today.high}°',
                       ].join(' · '),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
                       style: const TextStyle(
                         fontSize: 13,
                         color: Palette.muted,
