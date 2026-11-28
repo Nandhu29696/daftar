@@ -206,6 +206,28 @@ class FormPack {
   );
 }
 
+/// E-014: one result of a trip check. level: stop, warn or ok.
+class TripFinding {
+  const TripFinding({
+    required this.person,
+    required this.level,
+    required this.text,
+    this.source,
+  });
+
+  final String person;
+  final String level;
+  final String text;
+  final String? source;
+
+  factory TripFinding.fromJson(Map<String, dynamic> j) => TripFinding(
+    person: j['person'] as String,
+    level: j['level'] as String,
+    text: j['text'] as String,
+    source: j['source'] as String?,
+  );
+}
+
 /// D-054: Daftar's reply to a typed question. A decline names the official channel to use.
 class AskReply {
   const AskReply({
