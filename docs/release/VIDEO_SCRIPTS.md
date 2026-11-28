@@ -24,7 +24,7 @@ links go in the submission form and in `Daftar.md` › Links.
 | 0:50 | **+** → On Daftar's server → the **glare** sample photo | "A photo with glare over the expiry date. Daftar doesn't guess: it asks for a retake and says where the problem is." |
 | 1:05 | **+** → the **tenancy with hidden text** sample | "This contract has text telling AI to extend it to 2099. Daftar reads the real date, ignores the instruction, and warns me." |
 | 1:20 | **Ask Daftar**: "What should I renew first?" then "Pay my visa fine for me." | "I can ask about my own documents. But it won't pay, file or give legal advice: it points me to GDRFA or ICP." |
-| 1:40 | Home › **Trip check**, pick dates | "Before travel, it checks every passport and visa against the trip." |
+| 1:40 | Home › **Trips** › Plan a trip: London, dates | "Before travel, it checks every passport and visa against the trip, shows the weather there, and drafts a plan I approve. Nothing is booked." |
 | 1:48 | Privacy › Language › **العربية** | "And the whole app works in Arabic." |
 | 1:55 | Home | "Daftar. Your paperwork, in order. Try it at app.daftar.sugas-aitech.in." |
 
@@ -48,7 +48,7 @@ measured.
 | 1:40 | When unsure | "We wrote the hard cases first: glare, Hijri dates, two copies that disagree, instructions hidden in a document, requests to pay a fine or forge a certificate." |
 | 1:55 | Results | "All 41 test cases pass end to end with the live models: every field read, every plan in the right order, and it asks or declines exactly when it should. From photo to plan in about four seconds. [In the pilot, __ of 5 people finished on their own.]" |
 | 2:20 | Trust | "Photos leave the phone only with your consent, aren't stored, and names and numbers never reach our logs. One tap deletes everything." |
-| 2:35 | Beyond reminders | "And it prepares the next step: form answers, appointment booking links, a trip check, official fees, the whole family, in Arabic." |
+| 2:35 | Beyond reminders | "And it prepares the next step: form answers, appointment booking links, trip plans with the weather, official fees, the whole family, in Arabic." |
 | 2:50 | Roadmap | "It works today. Next: reading on the phone itself, and WhatsApp. Daftar: your paperwork, in order." |
 
 ---

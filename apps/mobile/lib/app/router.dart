@@ -23,6 +23,7 @@ import '../features/ask/ask_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/plan/plan_screen.dart';
 import '../features/privacy/privacy_screen.dart';
+import '../widgets/guide.dart';
 import 'theme.dart';
 import 'l10n.dart';
 
@@ -166,6 +167,15 @@ class _TabShell extends StatelessWidget {
         title: shell.currentIndex == 0
             ? const BrandTitle()
             : Text(_titles[shell.currentIndex]),
+        actions: [
+          if (shell.currentIndex == 0)
+            IconButton(
+              key: const Key('open-guide'),
+              tooltip: tr('How Daftar works'),
+              icon: const Icon(Icons.help_outline),
+              onPressed: () => showGuide(context),
+            ),
+        ],
       ),
       body: shell,
       floatingActionButtonLocation: FloatingActionButtonLocation.centerDocked,

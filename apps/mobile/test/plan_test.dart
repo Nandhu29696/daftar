@@ -127,6 +127,8 @@ void main() {
     await pumpApp(tester, api: api);
     await tester.tap(find.text('Review plan'));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.byKey(const Key('form-pack-1')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('form-pack-1')));
     await tester.pumpAndSettle();
 
@@ -150,6 +152,8 @@ void main() {
         return null;
       },
     );
+    await tester.ensureVisible(find.byKey(const Key('copy-Passport number')));
+    await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('copy-Passport number')));
     await tester.pump();
     expect(copied, 'N1234567');
@@ -169,7 +173,7 @@ void main() {
       findsOneWidget,
     );
     expect(find.text('You apply through ICP or GDRFA.'), findsOneWidget);
-    expect(find.text('Calendar · 16 Dec 2026'), findsOneWidget);
+    expect(find.text('Calendar entry · 16 Dec 2026'), findsOneWidget);
     await tester.scrollUntilVisible(
       find.text('• Photo with a white background'),
       200,
@@ -235,6 +239,8 @@ void main() {
       );
       final api = FakeApi()..plan = approved();
       await openPlan(tester, api);
+      await tester.ensureVisible(find.byKey(const Key('calendar-c1')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('calendar-c1')));
       await tester.pumpAndSettle();
       expect(calls.single.arguments['title'], 'Start residence visa renewal');
@@ -297,12 +303,14 @@ void main() {
         find.byKey(const Key('edit-title')),
         'Visa at ICP',
       );
+      await tester.ensureVisible(find.byKey(const Key('edit-save')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('edit-save')));
       await tester.pumpAndSettle();
       expect(api.edits['c1']!['title'], 'Visa at ICP');
       expect(find.text('Visa at ICP'), findsOneWidget);
       expect(
-        find.text('Calendar · 16 Dec 2026 · edited by you'),
+        find.text('Calendar entry · 16 Dec 2026 · edited by you'),
         findsOneWidget,
       );
     });
@@ -315,6 +323,8 @@ void main() {
         find.byKey(const Key('edit-body')),
         'Hello HR, please start my visa renewal.',
       );
+      await tester.ensureVisible(find.byKey(const Key('edit-save')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('edit-save')));
       await tester.pumpAndSettle();
       expect(
@@ -332,6 +342,8 @@ void main() {
       await openPlan(tester, api);
       await tapVisible(tester, find.byKey(const Key('edit-c2')));
       await tester.enterText(find.byKey(const Key('edit-items')), '   ');
+      await tester.ensureVisible(find.byKey(const Key('edit-save')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('edit-save')));
       await tester.pumpAndSettle();
       expect(find.text('Keep at least one item.'), findsOneWidget);
