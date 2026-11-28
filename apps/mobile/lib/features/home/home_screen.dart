@@ -8,6 +8,7 @@ import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../data/models.dart';
 import '../../widgets/common.dart';
+import '../weather/weather_widgets.dart';
 
 class HomeData {
   const HomeData(this.plan, this.documents, this.people);
@@ -95,7 +96,9 @@ class _HomeBody extends StatelessWidget {
           longDate(today),
           style: const TextStyle(fontSize: 15, color: Palette.muted),
         ),
-        const SizedBox(height: 18),
+        const SizedBox(height: 14),
+        const WeatherCard(),
+        const SizedBox(height: 14),
         _PlanCard(plan: data.plan),
         const SizedBox(height: 12),
         Row(

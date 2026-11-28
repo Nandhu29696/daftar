@@ -8,6 +8,7 @@ import '../widgets/text.dart';
 
 import '../data/api.dart';
 import '../data/auth.dart';
+import '../data/location.dart';
 import '../data/push.dart';
 import 'l10n.dart';
 import 'router.dart';
@@ -21,12 +22,14 @@ class DaftarApp extends StatefulWidget {
     required this.auth,
     this.push = const NoPushService(),
     this.now = DateTime.now,
+    this.location = const DeviceLocationService(),
   });
 
   final DaftarApi api;
   final AuthService auth;
   final PushService push;
   final DateTime Function() now;
+  final LocationService location;
 
   @override
   State<DaftarApp> createState() => _DaftarAppState();
@@ -60,6 +63,7 @@ class _DaftarAppState extends State<DaftarApp> {
     auth: widget.auth,
     push: widget.push,
     now: widget.now,
+    location: widget.location,
     child: ValueListenableBuilder<String>(
       valueListenable: appLanguage,
       builder: (context, language, _) => MaterialApp.router(

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:daftar/data/api.dart';
 import 'package:daftar/data/auth.dart';
+import 'package:daftar/data/location.dart';
 import 'package:daftar/data/models.dart';
 import 'package:daftar/data/push.dart';
 import 'package:flutter/foundation.dart';
@@ -157,7 +158,69 @@ class FakeAuth extends ChangeNotifier implements AuthService {
 }
 
 /// Fictional sample data (Aisha Rahman), as in eval/fixtures and the design canvas.
+class FakeLocation implements LocationService {
+  FakeLocation({this.state = LocationAccess.notAsked, this.where});
+
+  LocationAccess state;
+  Position2? where;
+  int asked = 0;
+
+  @override
+  Future<LocationAccess> access() async => state;
+
+  @override
+  Future<Position2?> locate({bool ask = false}) async {
+    if (ask && state == LocationAccess.notAsked) {
+      asked++;
+      state = LocationAccess.granted;
+      where ??= (lat: 25.2, lon: 55.27);
+    }
+    return state == LocationAccess.granted ? where : null;
+  }
+}
+
 class FakeApi implements DaftarApi {
+  final weatherCalls = <({double? lat, double? lon})>[];
+  bool weatherDown = false;
+
+  @override
+  Future<WeatherReport> weather({double? lat, double? lon}) async {
+    weatherCalls.add((lat: lat, lon: lon));
+    if (weatherDown) {
+      throw const ApiException(503, 'weather_unavailable', 'Weather is down.');
+    }
+    return WeatherReport.fromJson({
+      'place': lat == null ? 'Dubai' : 'Dubai',
+      'located': lat != null,
+      'current': {
+        'temperature_c': 27,
+        'feels_like_c': 29,
+        'humidity_pct': 56,
+        'wind_kmh': 11,
+        'condition': 'Clear sky',
+        'icon': 'clear',
+        'is_day': true,
+      },
+      'days': [
+        for (var i = 0; i < 7; i++)
+          {
+            'date': DateTime(
+              2026,
+              12,
+              1,
+            ).add(Duration(days: i)).toIso8601String().substring(0, 10),
+            'condition': i == 3 ? 'Rain showers' : 'Clear sky',
+            'icon': i == 3 ? 'rain' : 'clear',
+            'temp_max_c': 30 + i % 2,
+            'temp_min_c': 22,
+            'rain_chance_pct': i == 3 ? 60 : 0,
+            'uv_index_max': 6.0,
+          },
+      ],
+      'advice': ['A good day for errands.'],
+    });
+  }
+
   Me me = const Me(
     id: 'u1',
     language: 'en',

@@ -18,6 +18,7 @@ Future<void> pumpApp(
   FakeApi? api,
   FakeAuth? auth,
   FakePush? push,
+  FakeLocation? location,
 }) async {
   tester.view.physicalSize = const Size(390 * 3, 844 * 3);
   tester.view.devicePixelRatio = 3;
@@ -28,6 +29,7 @@ Future<void> pumpApp(
       auth: auth ?? FakeAuth(),
       push: push ?? const NoPushService(),
       now: () => today,
+      location: location ?? FakeLocation(),
     ),
   );
   await tester.pumpAndSettle();
@@ -72,10 +74,21 @@ void main() {
       find.text('Renew your visa first, then your Emirates ID.'),
       findsOneWidget,
     );
+    expect(find.text('Tuesday 1 December'), findsOneWidget);
     // Insurance ends in 14 days, the Emirates ID date was read below 80%, the passport is fine.
+    final home = find
+        .descendant(
+          of: find.byType(HomeScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+    await tester.scrollUntilVisible(
+      find.text('Check date'),
+      200,
+      scrollable: home,
+    );
     expect(find.text('Renew now'), findsOneWidget);
     expect(find.text('Check date'), findsOneWidget);
-    expect(find.text('Tuesday 1 December'), findsOneWidget);
     expect(find.text('You · expires in 14 days'), findsOneWidget);
     // Fine documents are compact tiles under "All good", as in the design.
     await tester.scrollUntilVisible(

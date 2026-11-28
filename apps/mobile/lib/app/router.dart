@@ -18,6 +18,7 @@ import '../features/home/costs_screen.dart';
 import '../features/privacy/permissions_screen.dart';
 import '../features/plan/form_pack_screen.dart';
 import '../features/trip/trip_check_screen.dart';
+import '../features/weather/weather_widgets.dart';
 import '../features/ask/ask_screen.dart';
 import '../features/home/home_screen.dart';
 import '../features/plan/plan_screen.dart';
@@ -85,6 +86,11 @@ GoRouter buildRouter(AuthService auth) => GoRouter(
     GoRoute(path: '/costs', builder: (_, _) => const CostsScreen()),
     GoRoute(path: '/permissions', builder: (_, _) => const PermissionsScreen()),
     GoRoute(path: '/trip', builder: (_, _) => const TripCheckScreen()),
+    GoRoute(
+      path: '/weather',
+      builder: (_, state) =>
+          WeatherScreen(initial: state.extra as WeatherReport?),
+    ),
     GoRoute(
       path: '/form-pack/:id',
       builder: (_, state) => FormPackScreen(

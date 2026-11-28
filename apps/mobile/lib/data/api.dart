@@ -67,6 +67,9 @@ abstract class DaftarApi {
 
   /// E-014: will everyone's documents still work for a trip? Most serious first.
   Future<List<TripFinding>> tripCheck(DateTime depart, DateTime back);
+
+  /// E-022: weather now + 7 days; without a position, Dubai.
+  Future<WeatherReport> weather({double? lat, double? lon});
   Future<Plan?> getPlan();
 
   /// Plans again now (D-035). Cheap on the server when nothing changed.
@@ -254,6 +257,16 @@ class HttpDaftarApi implements DaftarApi {
       for (final f in body['findings'] as List)
         TripFinding.fromJson(f as Map<String, dynamic>),
     ];
+  }
+
+  @override
+  Future<WeatherReport> weather({double? lat, double? lon}) async {
+    final where = lat == null || lon == null
+        ? ''
+        : '?lat=${lat.toStringAsFixed(2)}&lon=${lon.toStringAsFixed(2)}';
+    return WeatherReport.fromJson(
+      await _get('/weather$where') as Map<String, dynamic>,
+    );
   }
 
   @override
