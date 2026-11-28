@@ -91,20 +91,29 @@ class _HomeBody extends StatelessWidget {
         const SizedBox(height: 18),
         _PlanCard(plan: data.plan),
         const SizedBox(height: 12),
-        OutlinedButton.icon(
-          key: const Key('open-ask'),
-          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-          icon: const Icon(Icons.chat_bubble_outline),
-          label: const Text('Ask Daftar about your documents'),
-          onPressed: () => context.push('/ask'),
-        ),
-        const SizedBox(height: 8),
-        OutlinedButton.icon(
-          key: const Key('open-trip'),
-          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
-          icon: const Icon(Icons.flight_takeoff),
-          label: const Text('Travelling soon? Check your trip'),
-          onPressed: () => context.push('/trip'),
+        Row(
+          children: [
+            _QuickAction(
+              key: const Key('open-ask'),
+              icon: Icons.chat_bubble_outline,
+              label: 'Ask Daftar',
+              onTap: () => context.push('/ask'),
+            ),
+            const SizedBox(width: 8),
+            _QuickAction(
+              key: const Key('open-trip'),
+              icon: Icons.flight_takeoff,
+              label: 'Trip check',
+              onTap: () => context.push('/trip'),
+            ),
+            const SizedBox(width: 8),
+            _QuickAction(
+              key: const Key('open-costs'),
+              icon: Icons.payments_outlined,
+              label: 'Renewal fees',
+              onTap: () => context.push('/costs'),
+            ),
+          ],
         ),
         const SizedBox(height: 22),
         if (data.documents.isEmpty)
@@ -385,6 +394,45 @@ class _EmptyDocuments extends StatelessWidget {
         'No documents yet. Tap + to photograph your Emirates ID, visa, tenancy contract '
         'or insurance card.',
         style: TextStyle(fontSize: 15, color: Palette.muted, height: 1.4),
+      ),
+    ),
+  );
+}
+
+/// Ask, trip check and fees: one row so the documents stay in view.
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({
+    super.key,
+    required this.icon,
+    required this.label,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+    child: OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        minimumSize: const Size(0, 64),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+      ),
+      onPressed: onTap,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 22),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(fontSize: 13),
+          ),
+        ],
       ),
     ),
   );

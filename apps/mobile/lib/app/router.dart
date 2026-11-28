@@ -12,6 +12,7 @@ import '../features/documents/confirm_date_screen.dart';
 import '../features/documents/documents_screen.dart';
 import '../features/family/family_screen.dart';
 import '../features/activity/activity_screen.dart';
+import '../features/home/costs_screen.dart';
 import '../features/privacy/permissions_screen.dart';
 import '../features/plan/form_pack_screen.dart';
 import '../features/trip/trip_check_screen.dart';
@@ -78,6 +79,7 @@ GoRouter buildRouter(AuthService auth) => GoRouter(
     GoRoute(path: '/plan', builder: (_, _) => const PlanScreen()),
     GoRoute(path: '/ask', builder: (_, _) => const AskScreen()),
     GoRoute(path: '/activity', builder: (_, _) => const ActivityScreen()),
+    GoRoute(path: '/costs', builder: (_, _) => const CostsScreen()),
     GoRoute(path: '/permissions', builder: (_, _) => const PermissionsScreen()),
     GoRoute(path: '/trip', builder: (_, _) => const TripCheckScreen()),
     GoRoute(

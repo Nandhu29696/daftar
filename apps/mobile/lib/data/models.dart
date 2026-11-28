@@ -235,6 +235,61 @@ class TripFinding {
   );
 }
 
+/// E-015: official fees for renewals due soon. amountAed null = no official figure yet.
+class CostItem {
+  const CostItem({
+    required this.person,
+    required this.document,
+    required this.due,
+    required this.amountAed,
+    required this.detail,
+    this.source,
+  });
+
+  final String person;
+  final String document;
+  final DateTime due;
+  final int? amountAed;
+  final String detail;
+  final String? source;
+
+  factory CostItem.fromJson(Map<String, dynamic> j) => CostItem(
+    person: j['person'] as String? ?? '',
+    document: j['document'] as String,
+    due: DateTime.parse(j['due'] as String),
+    amountAed: j['amount_aed'] as int?,
+    detail: j['detail'] as String,
+    source: j['source'] as String?,
+  );
+}
+
+class CostEstimate {
+  const CostEstimate({
+    required this.days,
+    required this.totalAed,
+    required this.toValidate,
+    required this.items,
+    this.excludes = '',
+  });
+
+  final int days;
+  final int totalAed;
+  final int toValidate;
+  final List<CostItem> items;
+  final String excludes;
+
+  factory CostEstimate.fromJson(Map<String, dynamic> j) => CostEstimate(
+    days: j['days'] as int,
+    totalAed: j['total_aed'] as int,
+    toValidate: j['to_validate'] as int,
+    items: [
+      for (final i in j['items'] as List)
+        CostItem.fromJson(i as Map<String, dynamic>),
+    ],
+    excludes: j['excludes'] as String? ?? '',
+  );
+}
+
 /// D-054: Daftar's reply to a typed question. A decline names the official channel to use.
 class AskReply {
   const AskReply({
