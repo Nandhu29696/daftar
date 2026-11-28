@@ -98,6 +98,14 @@ class _HomeBody extends StatelessWidget {
           label: const Text('Ask Daftar about your documents'),
           onPressed: () => context.push('/ask'),
         ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const Key('open-costs'),
+          style: OutlinedButton.styleFrom(minimumSize: const Size(0, 48)),
+          icon: const Icon(Icons.payments_outlined),
+          label: const Text('Renewal fees in the next 90 days'),
+          onPressed: () => context.push('/costs'),
+        ),
         const SizedBox(height: 22),
         if (data.documents.isEmpty)
           const _EmptyDocuments()

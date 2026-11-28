@@ -58,6 +58,9 @@ abstract class DaftarApi {
   /// E-011: what Daftar and the user did, newest first.
   Future<List<ActivityEvent>> listActivity();
 
+  /// E-015: official fees for renewals due in the next [days] days.
+  Future<CostEstimate> costs({int days = 90});
+
   /// E-012: the official form's answers for this document's renewal, ready to copy.
   Future<FormPack> formPack(String documentId);
   Future<Plan?> getPlan();
@@ -238,6 +241,11 @@ class HttpDaftarApi implements DaftarApi {
   @override
   Future<FormPack> formPack(String documentId) async => FormPack.fromJson(
     await _get('/documents/$documentId/form-pack') as Map<String, dynamic>,
+  );
+
+  @override
+  Future<CostEstimate> costs({int days = 90}) async => CostEstimate.fromJson(
+    await _get('/costs?days=$days') as Map<String, dynamic>,
   );
 
   @override
