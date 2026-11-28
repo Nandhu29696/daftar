@@ -1,6 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:go_router/go_router.dart';
 
+import '../../widgets/text.dart';
+
+import '../../app/l10n.dart';
 import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../data/api.dart';
@@ -39,6 +42,7 @@ class _PrivacyBodyState extends State<_PrivacyBody> {
         consentFamilyData: family,
       );
       setState(() => _me = me);
+      appLanguage.value = me.language;
     } on ApiException catch (e) {
       if (mounted) showMessage(context, e.message);
     }
@@ -173,6 +177,13 @@ class _PrivacyBodyState extends State<_PrivacyBody> {
             style: const TextStyle(color: Palette.muted),
           ),
         ),
+      OutlinedButton.icon(
+        key: const Key('open-permissions'),
+        icon: const Icon(Icons.verified_user_outlined),
+        onPressed: () => context.push('/permissions'),
+        label: const Text('What Daftar may do'),
+      ),
+      const SizedBox(height: 8),
       OutlinedButton.icon(
         key: const Key('open-activity'),
         icon: const Icon(Icons.history),

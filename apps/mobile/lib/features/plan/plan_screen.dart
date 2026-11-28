@@ -1,16 +1,19 @@
 import 'package:add_2_calendar/add_2_calendar.dart' as cal;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../../widgets/text.dart';
 
 import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../data/api.dart';
 import '../../data/models.dart';
 import '../../widgets/common.dart';
+import '../../app/l10n.dart';
 
 /// The approval point: nothing runs until the user approves it (Agent Card).
 class PlanScreen extends StatelessWidget {
@@ -276,6 +279,7 @@ class _ActionCard extends StatelessWidget {
           : _kindLabel[action.kind] ?? action.kind,
       if (date != null) formatDate(date),
       if (action.edited) 'edited by you',
+      if (action.autoApproved) 'approved by your setting',
       if (action.draftTo != null)
         'to ${action.draftTo == 'hr' ? 'HR' : action.draftTo}',
     ].join(' · ');
@@ -717,7 +721,7 @@ class _EditActionSheetState extends State<EditActionSheet> {
           TextField(
             key: const Key('edit-title'),
             controller: _title,
-            decoration: const InputDecoration(labelText: 'Title'),
+            decoration: InputDecoration(labelText: tr('Title')),
           ),
           if (_hasDate) ...[
             const SizedBox(height: 12),
@@ -735,9 +739,7 @@ class _EditActionSheetState extends State<EditActionSheet> {
               controller: _items,
               minLines: 3,
               maxLines: 10,
-              decoration: const InputDecoration(
-                labelText: 'Items, one per line',
-              ),
+              decoration: InputDecoration(labelText: tr('Items, one per line')),
             ),
           ],
           if (a.kind == 'draft_message') ...[
@@ -745,7 +747,7 @@ class _EditActionSheetState extends State<EditActionSheet> {
             TextField(
               key: const Key('edit-subject'),
               controller: _subject,
-              decoration: const InputDecoration(labelText: 'Subject'),
+              decoration: InputDecoration(labelText: tr('Subject')),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -753,7 +755,7 @@ class _EditActionSheetState extends State<EditActionSheet> {
               controller: _body,
               minLines: 4,
               maxLines: 12,
-              decoration: const InputDecoration(labelText: 'Message'),
+              decoration: InputDecoration(labelText: tr('Message')),
             ),
           ],
           if (_error != null)

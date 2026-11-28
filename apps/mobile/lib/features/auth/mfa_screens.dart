@@ -1,13 +1,16 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:url_launcher/url_launcher.dart';
+
+import '../../widgets/text.dart';
 
 import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../data/auth.dart';
 import '../../widgets/common.dart';
 import 'auth_widgets.dart';
+import '../../app/l10n.dart';
 
 /// A six-digit code box. Accepts digits only and submits on the sixth.
 class CodeField extends StatelessWidget {
@@ -27,7 +30,7 @@ class CodeField extends StatelessWidget {
     ],
     textAlign: TextAlign.center,
     style: const TextStyle(fontSize: 24, letterSpacing: 8),
-    decoration: const InputDecoration(labelText: '6-digit code'),
+    decoration: InputDecoration(labelText: tr('6-digit code')),
     onChanged: (v) {
       if (v.length == 6) onComplete?.call();
     },

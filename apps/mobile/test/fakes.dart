@@ -230,11 +230,13 @@ class FakeApi implements DaftarApi {
     String? language,
     bool? consentServerProcessing,
     bool? consentFamilyData,
+    Set<String>? autoApprove,
   }) async {
     updates.add({
       'language': language,
       'server': consentServerProcessing,
       'family': consentFamilyData,
+      'auto': ?autoApprove,
     });
     me = Me(
       id: me.id,
@@ -242,6 +244,7 @@ class FakeApi implements DaftarApi {
       consentServerProcessing:
           consentServerProcessing ?? me.consentServerProcessing,
       consentFamilyData: consentFamilyData ?? me.consentFamilyData,
+      autoApprove: autoApprove ?? me.autoApprove,
     );
     return me;
   }
@@ -317,6 +320,34 @@ class FakeApi implements DaftarApi {
 
   @override
   Future<List<ActivityEvent>> listActivity() async => activity;
+
+  /// E-015: what the fee estimate returns.
+  CostEstimate estimate = CostEstimate(
+    days: 90,
+    totalAed: 300,
+    toValidate: 1,
+    items: [
+      CostItem(
+        person: 'Aisha',
+        document: 'Emirates ID',
+        due: DateTime(2027, 1, 20),
+        amountAed: 300,
+        detail: 'AED 100 x 2 year(s) + AED 100 smart application fee.',
+        source: 'https://icp.gov.ae/x',
+      ),
+      CostItem(
+        person: 'Aisha',
+        document: 'Health insurance',
+        due: DateTime(2026, 12, 15),
+        amountAed: null,
+        detail: '[To validate] Set by your insurer or employer.',
+      ),
+    ],
+    excludes: 'Official government fees only.',
+  );
+
+  @override
+  Future<CostEstimate> costs({int days = 90}) async => estimate;
 
   /// E-014: trips checked, and what a check returns.
   final trips = <(DateTime, DateTime)>[];

@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:go_router/go_router.dart';
+
+import '../../widgets/text.dart';
 
 import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../data/api.dart';
 import '../../data/models.dart';
 import '../../widgets/common.dart';
+import '../../app/l10n.dart';
 
 /// Reads a date the way UAE documents print it: day first. Accepts 20/01/2027, 20-1-2027,
 /// 20.01.2027 and Arabic-Indic digits. Null if it isn't a real date between 2000 and 2100.
@@ -389,9 +392,9 @@ class _DateBox extends StatelessWidget {
           ),
           decoration: InputDecoration(
             labelText: label,
-            hintText: 'DD/MM/YYYY',
+            hintText: tr('DD/MM/YYYY'),
             suffixIcon: IconButton(
-              tooltip: 'Pick from a calendar',
+              tooltip: tr('Pick from a calendar'),
               icon: const Icon(Icons.calendar_month_outlined),
               onPressed: onPick,
             ),

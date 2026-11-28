@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:url_launcher/url_launcher.dart';
+
+import '../../widgets/text.dart';
 
 import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../data/api.dart';
 import '../../data/models.dart';
 import '../../widgets/common.dart';
+import '../../app/l10n.dart';
 
 /// E-014: before travel, will everyone's documents still work while away and on return?
 /// Checked from the family's own documents; nothing is saved or booked.
@@ -172,7 +175,7 @@ class _FindingCard extends StatelessWidget {
         trailing: finding.source == null
             ? null
             : IconButton(
-                tooltip: 'Official source',
+                tooltip: tr('Official source'),
                 icon: const Icon(Icons.open_in_new, size: 20),
                 onPressed: () => launchUrl(
                   Uri.parse(finding.source!),

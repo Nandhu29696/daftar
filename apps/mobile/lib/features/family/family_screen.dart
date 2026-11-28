@@ -1,11 +1,14 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:go_router/go_router.dart';
+
+import '../../widgets/text.dart';
 
 import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../data/api.dart';
 import '../../data/models.dart';
 import '../../widgets/common.dart';
+import '../../app/l10n.dart';
 
 const _relations = {
   'spouse': 'Spouse',
@@ -178,13 +181,13 @@ class _AddPersonDialogState extends State<_AddPersonDialog> {
       children: [
         TextField(
           controller: _name,
-          decoration: const InputDecoration(labelText: 'Name'),
+          decoration: InputDecoration(labelText: tr('Name')),
         ),
         const SizedBox(height: 12),
         DropdownButtonFormField<String>(
           isExpanded: true,
           initialValue: _relation,
-          decoration: const InputDecoration(labelText: 'Relation'),
+          decoration: InputDecoration(labelText: tr('Relation')),
           items: [
             for (final e in _relations.entries)
               DropdownMenuItem(value: e.key, child: Text(e.value)),

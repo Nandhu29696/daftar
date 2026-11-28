@@ -1,5 +1,7 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:go_router/go_router.dart';
+
+import '../widgets/text.dart';
 
 import '../data/auth.dart';
 import '../features/add/add_document_screen.dart';
@@ -12,6 +14,8 @@ import '../features/documents/confirm_date_screen.dart';
 import '../features/documents/documents_screen.dart';
 import '../features/family/family_screen.dart';
 import '../features/activity/activity_screen.dart';
+import '../features/home/costs_screen.dart';
+import '../features/privacy/permissions_screen.dart';
 import '../features/plan/form_pack_screen.dart';
 import '../features/trip/trip_check_screen.dart';
 import '../features/ask/ask_screen.dart';
@@ -19,6 +23,7 @@ import '../features/home/home_screen.dart';
 import '../features/plan/plan_screen.dart';
 import '../features/privacy/privacy_screen.dart';
 import 'theme.dart';
+import 'l10n.dart';
 
 /// Screens a signed-out user may open.
 const _publicPaths = {'/login', '/register', '/forgot-password'};
@@ -77,6 +82,8 @@ GoRouter buildRouter(AuthService auth) => GoRouter(
     GoRoute(path: '/plan', builder: (_, _) => const PlanScreen()),
     GoRoute(path: '/ask', builder: (_, _) => const AskScreen()),
     GoRoute(path: '/activity', builder: (_, _) => const ActivityScreen()),
+    GoRoute(path: '/costs', builder: (_, _) => const CostsScreen()),
+    GoRoute(path: '/permissions', builder: (_, _) => const PermissionsScreen()),
     GoRoute(path: '/trip', builder: (_, _) => const TripCheckScreen()),
     GoRoute(
       path: '/form-pack/:id',
@@ -148,7 +155,7 @@ class _TabShell extends StatelessWidget {
     floatingActionButton: Padding(
       padding: const EdgeInsets.only(top: 18),
       child: FloatingActionButton(
-        tooltip: 'Add a document',
+        tooltip: tr('Add a document'),
         onPressed: () => context.push('/add'),
         child: const Icon(Icons.add, size: 28),
       ),
@@ -164,32 +171,32 @@ class _TabShell extends StatelessWidget {
           final branch = i > _gap ? i - 1 : i;
           shell.goBranch(branch, initialLocation: branch == shell.currentIndex);
         },
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home),
+            label: tr('Home'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.description_outlined),
-            selectedIcon: Icon(Icons.description),
-            label: 'Documents',
+            icon: const Icon(Icons.description_outlined),
+            selectedIcon: const Icon(Icons.description),
+            label: tr('Documents'),
           ),
           // Room for the + button.
-          NavigationDestination(
+          const NavigationDestination(
             enabled: false,
             icon: SizedBox.shrink(),
             label: '',
           ),
           NavigationDestination(
-            icon: Icon(Icons.people_outline),
-            selectedIcon: Icon(Icons.people),
-            label: 'Family',
+            icon: const Icon(Icons.people_outline),
+            selectedIcon: const Icon(Icons.people),
+            label: tr('Family'),
           ),
           NavigationDestination(
-            icon: Icon(Icons.shield_outlined),
-            selectedIcon: Icon(Icons.shield),
-            label: 'Privacy',
+            icon: const Icon(Icons.shield_outlined),
+            selectedIcon: const Icon(Icons.shield),
+            label: tr('Privacy'),
           ),
         ],
       ),

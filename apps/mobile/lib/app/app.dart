@@ -1,12 +1,15 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:go_router/go_router.dart';
+
+import '../widgets/text.dart';
 
 import '../data/api.dart';
 import '../data/auth.dart';
 import '../data/push.dart';
+import 'l10n.dart';
 import 'router.dart';
 import 'services.dart';
 import 'theme.dart';
@@ -57,15 +60,21 @@ class _DaftarAppState extends State<DaftarApp> {
     auth: widget.auth,
     push: widget.push,
     now: widget.now,
-    child: MaterialApp.router(
-      title: 'Daftar',
-      debugShowCheckedModeBanner: false,
-      theme: daftarTheme(),
-      routerConfig: _router,
-      scaffoldMessengerKey: _messenger,
-      // English now; Arabic strings and RTL layouts arrive in D-058.
-      supportedLocales: const [Locale('en'), Locale('ar')],
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+    child: ValueListenableBuilder<String>(
+      valueListenable: appLanguage,
+      builder: (context, language, _) => MaterialApp.router(
+        // Rebuilt whole on a language change (rare), on the same route.
+        key: ValueKey(language),
+        title: 'Daftar',
+        debugShowCheckedModeBanner: false,
+        theme: daftarTheme(),
+        routerConfig: _router,
+        scaffoldMessengerKey: _messenger,
+        // D-058: Arabic switches every screen to right-to-left.
+        locale: Locale(language),
+        supportedLocales: const [Locale('en'), Locale('ar')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      ),
     ),
   );
 }

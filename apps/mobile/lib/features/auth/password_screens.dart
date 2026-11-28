@@ -1,10 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:go_router/go_router.dart';
+
+import '../../widgets/text.dart';
 
 import '../../app/services.dart';
 import '../../data/auth.dart';
 import '../../widgets/common.dart';
 import 'auth_widgets.dart';
+import '../../app/l10n.dart';
 
 /// Step 1 of a reset: ask for the email and send the link.
 class ForgotPasswordScreen extends StatefulWidget {
@@ -71,7 +74,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
               controller: _email,
               keyboardType: TextInputType.emailAddress,
               autofillHints: const [AutofillHints.email],
-              decoration: const InputDecoration(labelText: 'Email'),
+              decoration: InputDecoration(labelText: tr('Email')),
               onSubmitted: (_) => _send(),
             ),
             ErrorText(_error),

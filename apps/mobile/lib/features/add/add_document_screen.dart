@@ -1,15 +1,18 @@
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
+
+import '../../widgets/text.dart';
 
 import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../data/api.dart';
 import '../../data/models.dart';
 import '../../widgets/common.dart';
+import '../../app/l10n.dart';
 
 enum ReadWhere { phone, server }
 
@@ -294,7 +297,7 @@ class _DocumentDetailsScreenState extends State<DocumentDetailsScreen> {
         DropdownButtonFormField<DocType>(
           isExpanded: true,
           initialValue: _type,
-          decoration: const InputDecoration(labelText: 'Type of document'),
+          decoration: InputDecoration(labelText: tr('Type of document')),
           items: [
             for (final t in DocType.values)
               DropdownMenuItem(value: t, child: Text(t.label)),

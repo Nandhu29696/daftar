@@ -1,6 +1,8 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' hide Text;
 import 'package:flutter_svg/flutter_svg.dart';
+
+import '../widgets/text.dart';
 
 /// Navy and desert gold (chosen 27 Nov). Every text pair below is at least 4.5:1 contrast.
 abstract final class Palette {
