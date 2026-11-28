@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:http/http.dart' as http;
 import 'package:http_parser/http_parser.dart';
 
+import '../app/l10n.dart' show appLanguage;
 import 'models.dart';
 
 /// A refusal from the API, with its code (e.g. `consent_required`) and a message for the user.
@@ -70,6 +71,21 @@ abstract class DaftarApi {
 
   /// E-022: weather now + 7 days; without a position, Dubai.
   Future<WeatherReport> weather({double? lat, double? lon});
+
+  /// E-023: trip plans. Nothing is booked; a plan is a draft until approved.
+  Future<List<Place>> places(String query);
+  Future<List<TripPlan>> listTrips();
+  Future<TripPlan> createTrip({
+    required Place destination,
+    required DateTime depart,
+    required DateTime back,
+    List<String> people = const [],
+    String? purpose,
+  });
+  Future<TripPlan> getTrip(String id);
+  Future<TripPlan> reviseTrip(String id, String feedback);
+  Future<TripPlan> approveTrip(String id);
+  Future<void> deleteTrip(String id);
   Future<Plan?> getPlan();
 
   /// Plans again now (D-035). Cheap on the server when nothing changed.
@@ -268,6 +284,66 @@ class HttpDaftarApi implements DaftarApi {
       await _get('/weather$where') as Map<String, dynamic>,
     );
   }
+
+  String _day(DateTime d) => d.toIso8601String().substring(0, 10);
+
+  @override
+  Future<List<Place>> places(String query) async {
+    final q = Uri.encodeQueryComponent(query.trim());
+    final lang = appLanguage.value == 'ar' ? 'ar' : 'en';
+    final body = await _get('/places?q=$q&lang=$lang') as Map;
+    return [
+      for (final p in body['places'] as List)
+        Place.fromJson(p as Map<String, dynamic>),
+    ];
+  }
+
+  @override
+  Future<List<TripPlan>> listTrips() async {
+    final body = await _get('/trip-plans') as Map;
+    return [
+      for (final t in body['trips'] as List)
+        TripPlan.fromJson(t as Map<String, dynamic>),
+    ];
+  }
+
+  @override
+  Future<TripPlan> createTrip({
+    required Place destination,
+    required DateTime depart,
+    required DateTime back,
+    List<String> people = const [],
+    String? purpose,
+  }) async => TripPlan.fromJson(
+    await _post('/trip-plans', {
+      'destination': destination.toJson(),
+      'depart': _day(depart),
+      'back': _day(back),
+      'people': people,
+      if (purpose != null && purpose.trim().isNotEmpty)
+        'purpose': purpose.trim(),
+    }) as Map<String, dynamic>,
+  );
+
+  @override
+  Future<TripPlan> getTrip(String id) async =>
+      TripPlan.fromJson(await _get('/trip-plans/$id') as Map<String, dynamic>);
+
+  @override
+  Future<TripPlan> reviseTrip(String id, String feedback) async =>
+      TripPlan.fromJson(
+        await _post('/trip-plans/$id/revise', {'feedback': feedback})
+            as Map<String, dynamic>,
+      );
+
+  @override
+  Future<TripPlan> approveTrip(String id) async => TripPlan.fromJson(
+    await _post('/trip-plans/$id/approve') as Map<String, dynamic>,
+  );
+
+  @override
+  Future<void> deleteTrip(String id) =>
+      _send(_client.delete(_uri('/trip-plans/$id'), headers: _headers));
 
   @override
   Future<FormPack> formPack(String documentId) async => FormPack.fromJson(

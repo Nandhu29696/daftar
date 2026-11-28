@@ -8,13 +8,20 @@ import '../../app/services.dart';
 import '../../app/theme.dart';
 import '../../data/models.dart';
 import '../../widgets/common.dart';
+import '../trip/trip_screens.dart';
 import '../weather/weather_widgets.dart';
 
 class HomeData {
-  const HomeData(this.plan, this.documents, this.people);
+  const HomeData(
+    this.plan,
+    this.documents,
+    this.people, [
+    this.trips = const [],
+  ]);
   final Plan? plan;
   final List<Document> documents;
   final List<Person> people;
+  final List<TripPlan> trips;
 }
 
 class HomeScreen extends StatelessWidget {
@@ -29,6 +36,10 @@ class HomeScreen extends StatelessWidget {
             .getMe()
             .then((me) => appLanguage.value = me.language)
             .ignore();
+        // Trips are extra: if they can't load, Home still shows.
+        final trips = services.api.listTrips().catchError(
+          (Object _) => <TripPlan>[],
+        );
         final results = await Future.wait([
           services.api.getPlan(),
           services.api.listDocuments(),
@@ -38,6 +49,7 @@ class HomeScreen extends StatelessWidget {
           results[0] as Plan?,
           results[1] as List<Document>,
           results[2] as List<Person>,
+          await trips,
         );
       },
       builder: (context, data, reload) => RefreshIndicator(
@@ -78,6 +90,9 @@ class _HomeBody extends StatelessWidget {
       for (final d in sorted)
         if (!comingUp.contains(d)) d,
     ];
+    final nextTrip = data.trips
+        .where((t) => !t.back.isBefore(today))
+        .firstOrNull;
 
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -113,7 +128,7 @@ class _HomeBody extends StatelessWidget {
             _QuickAction(
               key: const Key('open-trip'),
               icon: Icons.flight_takeoff,
-              label: 'Trip check',
+              label: 'Trips',
               onTap: () => context.push('/trip'),
             ),
             const SizedBox(width: 8),
@@ -125,6 +140,10 @@ class _HomeBody extends StatelessWidget {
             ),
           ],
         ),
+        if (nextTrip != null) ...[
+          const SizedBox(height: 14),
+          TripCard(trip: nextTrip, label: 'Next trip'),
+        ],
         const SizedBox(height: 22),
         if (data.documents.isEmpty)
           const _EmptyDocuments()

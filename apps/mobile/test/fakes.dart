@@ -180,6 +180,120 @@ class FakeLocation implements LocationService {
 }
 
 class FakeApi implements DaftarApi {
+  final createdTrips = <TripPlan>[];
+  final tripFeedback = <String>[];
+  List<TripPlan> trips = [];
+
+  static Map<String, dynamic> tripJson({
+    String id = 'trip-1',
+    String status = 'draft',
+    String verdict = 'stop',
+    int revision = 1,
+    String summary = 'A week in London. Renew the visa before you go.',
+    String wordedBy = 'model',
+  }) => {
+    'id': id,
+    'destination': {
+      'name': 'London',
+      'region': 'England',
+      'country': 'United Kingdom',
+      'country_code': 'GB',
+      'latitude': 51.5,
+      'longitude': -0.12,
+    },
+    'depart': '2026-12-20',
+    'back': '2027-01-20',
+    'status': status,
+    'verdict': verdict,
+    'findings': [
+      {
+        'person': 'Aisha Rahman',
+        'level': verdict,
+        'text': 'Residence visa expires on 15 Jan 2027, before you are back.',
+        'source': 'https://icp.gov.ae/',
+      },
+      {
+        'person': 'Aisha Rahman',
+        'level': 'ok',
+        'text': 'Passport valid until 1 May 2030.',
+        'source': null,
+      },
+    ],
+    'weather': {
+      'covered': false,
+      'from': '2026-12-05',
+      'days': <Map<String, dynamic>>[],
+    },
+    'plan': {
+      'summary': summary,
+      'days': [
+        {
+          'date': '2026-12-20',
+          'title': 'Travel day',
+          'items': ['Leave for the airport by 07:00'],
+        },
+      ],
+      'packing': ['Passport for everyone', 'Warm coat'],
+      'todos': ['Tell the school the dates'],
+    },
+    'worded_by': wordedBy,
+    'revision': revision,
+  };
+
+  @override
+  Future<List<Place>> places(String query) async => [
+    if (query.toLowerCase().startsWith('lon'))
+      const Place(
+        name: 'London',
+        region: 'England',
+        country: 'United Kingdom',
+        countryCode: 'GB',
+        latitude: 51.5,
+        longitude: -0.12,
+      ),
+  ];
+
+  @override
+  Future<List<TripPlan>> listTrips() async => trips;
+
+  @override
+  Future<TripPlan> createTrip({
+    required Place destination,
+    required DateTime depart,
+    required DateTime back,
+    List<String> people = const [],
+    String? purpose,
+  }) async {
+    final t = TripPlan.fromJson(tripJson());
+    createdTrips.add(t);
+    trips = [t];
+    return t;
+  }
+
+  @override
+  Future<TripPlan> getTrip(String id) async =>
+      trips.firstWhere((t) => t.id == id);
+
+  @override
+  Future<TripPlan> reviseTrip(String id, String feedback) async {
+    tripFeedback.add(feedback);
+    final t = TripPlan.fromJson(
+      tripJson(revision: 2, summary: 'A calmer week in London.'),
+    );
+    trips = [t];
+    return t;
+  }
+
+  @override
+  Future<TripPlan> approveTrip(String id) async {
+    final t = TripPlan.fromJson(tripJson(status: 'approved'));
+    trips = [t];
+    return t;
+  }
+
+  @override
+  Future<void> deleteTrip(String id) async =>
+      trips = trips.where((t) => t.id != id).toList();
   final weatherCalls = <({double? lat, double? lon})>[];
   bool weatherDown = false;
 
@@ -413,7 +527,7 @@ class FakeApi implements DaftarApi {
   Future<CostEstimate> costs({int days = 90}) async => estimate;
 
   /// E-014: trips checked, and what a check returns.
-  final trips = <(DateTime, DateTime)>[];
+  final tripChecks = <(DateTime, DateTime)>[];
   List<TripFinding> tripFindings = const [
     TripFinding(
       person: 'Aisha',
@@ -430,7 +544,7 @@ class FakeApi implements DaftarApi {
 
   @override
   Future<List<TripFinding>> tripCheck(DateTime depart, DateTime back) async {
-    trips.add((depart, back));
+    tripChecks.add((depart, back));
     return tripFindings;
   }
 
