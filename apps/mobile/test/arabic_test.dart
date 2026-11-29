@@ -14,6 +14,30 @@ void main() {
     expect(tr('Sign in'), 'تسجيل الدخول');
     expect(tr('Keep this Emirates ID?'), 'هل تحتفظ بـالهوية الإماراتية؟');
     expect(tr('Something new'), 'Something new');
+    // Trip check findings come from the API in English (29 Nov phone check).
+    expect(
+      tr(
+        'Health insurance expired on 18 Nov 2026. Renew it before you travel.',
+      ),
+      'انتهت صلاحية التأمين الصحي في 18 نوفمبر 2026. جدّده قبل السفر.',
+    );
+    expect(
+      tr('Emirates ID expires on 12 Dec 2026, while you are away.'),
+      'تنتهي صلاحية الهوية الإماراتية في 12 ديسمبر 2026، أثناء غيابك.',
+    );
+    expect(
+      tr('No residence visa in Daftar: add it to check it.'),
+      'لا توجد تأشيرة إقامة في دفتر: أضفها للتحقق منها.',
+    );
+    expect(
+      tr(
+        'Residence visa expires on 15 Jan 2027, before you are back (20 Jan 2027). '
+        'Renew it before you travel, or you may not be able to return as a resident.',
+      ),
+      startsWith(
+        'تنتهي صلاحية تأشيرة الإقامة في 15 يناير 2027، قبل عودتك (20 يناير 2027)',
+      ),
+    );
     appLanguage.value = 'en';
     expect(tr('Sign in'), 'Sign in');
   });

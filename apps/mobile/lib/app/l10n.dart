@@ -19,6 +19,71 @@ String tr(String en) {
 }
 
 final List<(RegExp, String Function(RegExpMatch))> _patterns = [
+  // Trip check findings (E-014/E-023): fixed sentences from the API, dates kept as written.
+  (
+    RegExp(r'^No residence visa in Daftar: add it to check it\.$'),
+    (m) => 'لا توجد تأشيرة إقامة في دفتر: أضفها للتحقق منها.',
+  ),
+  (
+    RegExp(r'^No passport in Daftar: add it to check it\.$'),
+    (m) => 'لا يوجد جواز سفر في دفتر: أضفه للتحقق منه.',
+  ),
+  (
+    RegExp(
+      '^(Emirates ID|Health insurance|Passport) expired on $_date\\.( Renew it before you travel\\.)?\$',
+    ),
+    (m) =>
+        'انتهت صلاحية ${tr(m[1]!)} في ${_arDate(m[2]!)}.${m[3] == null ? '' : _renewFirst}',
+  ),
+  (
+    RegExp(
+      '^(Emirates ID|Health insurance|Passport) expires on $_date, before you leave\\.( Renew it before you travel\\.)?\$',
+    ),
+    (m) =>
+        'تنتهي صلاحية ${tr(m[1]!)} في ${_arDate(m[2]!)}، قبل مغادرتك.${m[3] == null ? '' : _renewFirst}',
+  ),
+  (
+    RegExp(
+      '^(Emirates ID|Health insurance|Passport) expires on $_date, while you are away\\.( Renew it before you travel\\.)?\$',
+    ),
+    (m) =>
+        'تنتهي صلاحية ${tr(m[1]!)} في ${_arDate(m[2]!)}، أثناء غيابك.${m[3] == null ? '' : _renewFirst}',
+  ),
+  (
+    RegExp('^Passport expires on $_date, during the trip\\.\$'),
+    (m) => 'تنتهي صلاحية جواز السفر في ${_arDate(m[1]!)}، أثناء الرحلة.',
+  ),
+  (
+    RegExp(
+      '^Residence visa (?:has already expired|expires on $_date), before you are back \\($_date\\)\\..*\$',
+    ),
+    (m) =>
+        '${m[1] == null ? 'انتهت صلاحية تأشيرة الإقامة' : 'تنتهي صلاحية تأشيرة الإقامة في ${_arDate(m[1]!)}'}'
+        '، قبل عودتك (${_arDate(m[2]!)}). جدّدها قبل السفر، وإلا قد لا تتمكن من العودة كمقيم.',
+  ),
+  (
+    RegExp(
+      '^Passport expires on $_date, less than 6 months after you are back\\..*\$',
+    ),
+    (m) =>
+        'تنتهي صلاحية جواز السفر في ${_arDate(m[1]!)}، أي بعد أقل من 6 أشهر من عودتك. '
+        'ترفض دول كثيرة الدخول بأقل من 6 أشهر، ويشترط تجديد الإقامة 6 أشهر.',
+  ),
+  (
+    RegExp('^(Residence visa|Passport) valid until $_date\\.\$'),
+    (m) => '${tr(m[1]!)} سارية حتى ${_arDate(m[2]!)}.',
+  ),
+  (
+    RegExp(r'^(\d+) days outside the UAE\. After more than 180 .*$'),
+    (m) =>
+        '${m[1]} يومًا خارج الإمارات. بعد أكثر من 180 يومًا متتالية تسقط الإقامة '
+        '(باستثناء الإقامة الذهبية). خارج دبي يمكن طلب إذن بالبقاء مدة أطول من الخارج.',
+  ),
+  (
+    RegExp(r'^(\d+) days outside the UAE: close to .*$'),
+    (m) =>
+        '${m[1]} يومًا خارج الإمارات: قريب من حد 180 يومًا الذي تسقط بعده الإقامة.',
+  ),
   (RegExp(r'^Keep this (.+)\?$'), (m) => 'هل تحتفظ بـ${tr(m[1]!)}؟'),
   (RegExp(r'^You apply through (.+)\.$'), (m) => 'تقدّم الطلب عبر ${m[1]}.'),
   (RegExp(r'^Signed in as (.+)$'), (m) => 'تم تسجيل الدخول باسم ${m[1]}'),
@@ -43,7 +108,31 @@ final List<(RegExp, String Function(RegExpMatch))> _patterns = [
   (RegExp(r'^(\d+) documents?$'), (m) => '${m[1]} مستندات'),
 ];
 
+/// "12 Dec 2026" as the API writes it, with the month in Arabic.
+const _date = r'(\d{1,2} [A-Z][a-z]{2} \d{4})';
+const _renewFirst = ' جدّده قبل السفر.';
+const _arMonths = {
+  'Jan': 'يناير',
+  'Feb': 'فبراير',
+  'Mar': 'مارس',
+  'Apr': 'أبريل',
+  'May': 'مايو',
+  'Jun': 'يونيو',
+  'Jul': 'يوليو',
+  'Aug': 'أغسطس',
+  'Sep': 'سبتمبر',
+  'Oct': 'أكتوبر',
+  'Nov': 'نوفمبر',
+  'Dec': 'ديسمبر',
+};
+
+String _arDate(String d) {
+  final p = d.split(' ');
+  return p.length == 3 ? '${p[0]} ${_arMonths[p[1]] ?? p[1]} ${p[2]}' : d;
+}
+
 const _ar = <String, String>{
+  'Everyone travelling': 'جميع المسافرين',
   // E-024 clearer UI
   'How Daftar works': 'كيف يعمل دفتر',
   'Add your documents': 'أضف مستنداتك',
