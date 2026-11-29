@@ -41,6 +41,9 @@ const _weekdaysAr = [
 String weekdayShort(DateTime d) =>
     (isArabic ? _weekdaysAr : _weekdaysEn)[d.weekday - 1];
 
+/// Numbers that must read left to right inside Arabic text ("23°–30°", not "°30–°23").
+String ltr(String s) => '\u2066$s\u2069';
+
 String placeLabel(WeatherReport w) => w.place != null
     ? tr(w.place!)
     : w.located
@@ -163,7 +166,7 @@ class _WeatherCardState extends State<WeatherCard> {
                       [
                         '${tr('Feels like')} ${w.feelsLike}°',
                         if (today?.high != null && today?.low != null)
-                          '${today!.low}°–${today.high}°',
+                          ltr('${today!.low}°–\u2060${today.high}°'),
                       ].join(' · '),
                       style: const TextStyle(
                         fontSize: 13,
@@ -422,7 +425,7 @@ class DayRow extends StatelessWidget {
             const SizedBox(width: 10),
           ],
           Text(
-            '${day.low ?? '–'}° / ${day.high ?? '–'}°',
+            ltr('${day.low ?? '–'}° / ${day.high ?? '–'}°'),
             style: const TextStyle(
               fontWeight: FontWeight.w600,
               fontFeatures: [FontFeature.tabularFigures()],

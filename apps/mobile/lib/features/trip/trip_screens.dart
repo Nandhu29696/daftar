@@ -201,7 +201,8 @@ class TripCard extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Text(
-                      label!.toUpperCase(),
+                      tr(label!)
+                          .toUpperCase(), // translate first: Arabic has no case
                       style: const TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
